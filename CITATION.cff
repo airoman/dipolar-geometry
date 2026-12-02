@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you reference this formalization, software library, or paper, please cite it as below."
+type: software
+title: "Dipolar Geometry: Phase-Modulated 2^k-Dimensional Cayley-Dickson Algebras, Universal Clifford Hinges, and Branchless Regularization of Analytic, Kinematic, and Non-Associative Singularities"
+authors:
+  - family-names: "Ramírez Tamayo"
+    given-names: "Mariano Martín"
+    affiliation: "Independent Researcher (Computer Engineering studies, Universidad Autónoma Metropolitana (UAM) Azcapotzalco, Mexico)"
+    orcid: "https://orcid.org/0009-0005-6194-1845"
+version: "1.0.0"
+date-released: "2026-12-01"
+repository-code: "https://github.com/airoman/dipolar-geometry"
+url: "https://github.com/airoman/dipolar-geometry"
+license: "Apache-2.0"
+keywords:
+  - "Dipolar Geometry"
+  - "Cayley-Dickson Algebras"
+  - "Clifford Torus"
+  - "Tikhonov Regularization"
+  - "Branchless GPU Shaders"
+  - "SIMD Optimization"
+  - "Inverse Kinematics"
+  - "Quaternions"
+  - "Octonions"
+  - "Lean 4"
+abstract: >-
+  Foundational two-paper monograph and computational kernel archive unifying Dipolar Geometry across the 2^k-dimensional multipolar Cayley-Dickson tower CD(k), universal 2^(k+1)-D Clifford Hinges, IEEE-754 truncation error bounds, composite m*2^k tensor bundles, and 20,000,000-element branchless SIMD/GPU benchmarks (8 Lean 4 modules, 6,388 Lake jobs, 0 sorry).

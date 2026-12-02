@@ -1,0 +1,65 @@
+{
+  "title": "Dipolar Geometry: Phase-Modulated 2^k-Dimensional Cayley-Dickson Algebras, Universal Clifford Hinges, and Branchless Regularization of Analytic, Kinematic, and Non-Associative Singularities",
+  "upload_type": "publication",
+  "description": "Foundational two-paper monograph and computational kernel archive unifying Dipolar Geometry across the 2^k-dimensional multipolar Cayley-Dickson tower CD(k), universal 2^(k+1)-D Clifford Hinges, IEEE-754 truncation error bounds, composite m*2^k tensor bundles, and 20,000,000-element branchless SIMD/GPU benchmarks (8 Lean 4 modules, 6,388 Lake jobs, 0 sorry).",
+  "creators": [
+    {
+      "name": "Ramírez Tamayo, Mariano Martín",
+      "affiliation": "Independent Researcher (Computer Engineering studies, Universidad Autónoma Metropolitana (UAM) Azcapotzalco, Mexico)",
+      "orcid": "0009-0005-6194-1845"
+    }
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "Dipolar Geometry",
+    "Cayley-Dickson Algebras",
+    "Clifford Torus",
+    "Tikhonov Regularization",
+    "Branchless GPU Shaders",
+    "SIMD Optimization",
+    "Inverse Kinematics",
+    "Quaternions",
+    "Octonions",
+    "Lean 4"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/airoman/dipolar-singularity-resolution",
+      "relation": "hasPart",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/airoman/double-slit-phase-geometry",
+      "relation": "hasPart",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/airoman/dipolar-past-future-algebra",
+      "relation": "hasPart",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/airoman/dipolar-gpu-shaders",
+      "relation": "hasPart",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/airoman/dipolar-coquaternion-geometry",
+      "relation": "hasPart",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/airoman/dipolar-octonion-geometry",
+      "relation": "hasPart",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/airoman/riemann-dipolar-geometry",
+      "relation": "hasPart",
+      "scheme": "url"
+    }
+  ],
+  "publication_type": "article"
+}

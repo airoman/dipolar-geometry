@@ -1,0 +1,164 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 680.00 260.00] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3039 >>
+stream
+q
+1.000 1.000 1.000 rg
+0.00 0.00 680.00 260.00 re f
+Q
+q
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG 1.00 w
+10.00 10.00 660.00 240.00 re B
+Q
+q
+BT /F2 10.0 Tf 0.059 0.090 0.165 rg 120.05 232.00 Td (Multipolar Cayley-Dickson Tower CD\(mu, k\) of Dimension 2^k \(k = 0, 1, 2, 3, 4, ...\)) Tj ET
+Q
+q
+1.000 1.000 1.000 rg
+0.278 0.333 0.412 RG 1.50 w
+22.00 84.00 120.00 128.00 re B
+Q
+q
+BT /F2 8.5 Tf 0.278 0.333 0.412 rg 61.73 192.00 Td (k=0: 1D R) Tj ET
+Q
+q
+0.886 0.910 0.941 RG 0.80 w
+32.00 182.00 m 132.00 182.00 l S
+Q
+q
+BT /F1 8.0 Tf 0.200 0.255 0.333 rg 56.52 162.00 Td (Ordered Field) Tj ET
+Q
+q
+BT /F2 7.8 Tf 0.059 0.090 0.165 rg 55.13 140.00 Td (Pole 1/x at 0) Tj ET
+Q
+q
+BT /F2 7.6 Tf 0.020 0.588 0.412 rg 55.82 106.00 Td (0 NaN Dipolar) Tj ET
+Q
+q
+1.000 1.000 1.000 rg
+0.008 0.518 0.780 RG 1.50 w
+150.00 84.00 120.00 128.00 re B
+Q
+q
+BT /F2 8.5 Tf 0.008 0.518 0.780 rg 178.47 192.00 Td (k=1: 2D C\(mu0\)) Tj ET
+Q
+q
+0.886 0.910 0.941 RG 0.80 w
+160.00 182.00 m 260.00 182.00 l S
+Q
+q
+BT /F1 8.0 Tf 0.200 0.255 0.333 rg 188.44 162.00 Td (Loses Order) Tj ET
+Q
+q
+BT /F2 7.8 Tf 0.059 0.090 0.165 rg 176.93 140.00 Td (S^1 / Light Line) Tj ET
+Q
+q
+BT /F2 7.6 Tf 0.020 0.588 0.412 rg 183.82 106.00 Td (0 NaN Dipolar) Tj ET
+Q
+q
+1.000 1.000 1.000 rg
+0.310 0.275 0.898 RG 1.50 w
+278.00 84.00 120.00 128.00 re B
+Q
+q
+BT /F2 8.5 Tf 0.310 0.275 0.898 rg 301.96 192.00 Td (k=2: 4D H\(mu0,1\)) Tj ET
+Q
+q
+0.886 0.910 0.941 RG 0.80 w
+288.00 182.00 m 388.00 182.00 l S
+Q
+q
+BT /F1 8.0 Tf 0.200 0.255 0.333 rg 316.44 162.00 Td (Loses Comm.) Tj ET
+Q
+q
+BT /F2 7.8 Tf 0.059 0.090 0.165 rg 309.06 140.00 Td (T^2 in S^3, IK) Tj ET
+Q
+q
+BT /F2 7.6 Tf 0.020 0.588 0.412 rg 311.82 106.00 Td (0 NaN Dipolar) Tj ET
+Q
+q
+1.000 1.000 1.000 rg
+0.031 0.569 0.698 RG 1.50 w
+406.00 84.00 120.00 128.00 re B
+Q
+q
+BT /F2 8.5 Tf 0.031 0.569 0.698 rg 427.71 192.00 Td (k=3: 8D O\(mu0..2\)) Tj ET
+Q
+q
+0.886 0.910 0.941 RG 0.80 w
+416.00 182.00 m 516.00 182.00 l S
+Q
+q
+BT /F1 8.0 Tf 0.200 0.255 0.333 rg 442.48 162.00 Td (Loses Assoc.) Tj ET
+Q
+q
+BT /F2 7.8 Tf 0.059 0.090 0.165 rg 430.86 140.00 Td (S^3xS^3, E8 \(240\)) Tj ET
+Q
+q
+BT /F2 7.6 Tf 0.020 0.588 0.412 rg 439.82 106.00 Td (0 NaN Dipolar) Tj ET
+Q
+q
+1.000 1.000 1.000 rg
+0.745 0.094 0.365 RG 1.50 w
+534.00 84.00 120.00 128.00 re B
+Q
+q
+BT /F2 8.5 Tf 0.745 0.094 0.365 rg 562.47 192.00 Td (k>=4: 2^k-ions) Tj ET
+Q
+q
+0.886 0.910 0.941 RG 0.80 w
+544.00 182.00 m 644.00 182.00 l S
+Q
+q
+BT /F1 8.0 Tf 0.200 0.255 0.333 rg 568.52 162.00 Td (Zero Divisors) Tj ET
+Q
+q
+BT /F2 7.8 Tf 0.059 0.090 0.165 rg 560.93 140.00 Td (x*conj\(x\)=N\(x\)*1) Tj ET
+Q
+q
+BT /F2 7.6 Tf 0.020 0.588 0.412 rg 567.82 106.00 Td (0 NaN Dipolar) Tj ET
+Q
+q
+0.925 0.992 0.961 rg
+0.020 0.588 0.412 RG 1.20 w
+22.00 22.00 636.00 46.00 re B
+Q
+q
+BT /F2 8.6 Tf 0.016 0.471 0.341 rg 121.22 49.00 Td (Inductive Lean 4 Theorem \(All k in N\):  x * conj\(x\) = N\(x\)*1  &  x * inv_eps\(x\) + r_eps\(x\)*1 = 1) Tj ET
+Q
+q
+BT /F1 8.0 Tf 0.059 0.090 0.165 rg 153.80 33.00 Td (Global Bound: |N / \(N^2 + eps^2\)| <= 1 / \(2*eps\) across ALL multipolar vertices mu in [-1, 1]^k) Tj ET
+Q
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000263 00000 n 
+0000000360 00000 n 
+0000000462 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3552
+%%EOF

@@ -1,0 +1,8 @@
+.lake/
+*.olean
+*.ilean
+*.c
+*.o
+*.exe
+*.out
+__pycache__/

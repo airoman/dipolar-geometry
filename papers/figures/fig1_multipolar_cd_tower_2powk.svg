@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="0.00" y="0.00" width="680.00" height="260.00" fill="#ffffff" />
+<rect x="10.00" y="10.00" width="660.00" height="240.00" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.00"/>
+<text x="340.00" y="28.00" font-family="Helvetica, Arial, sans-serif" font-size="10.0" font-weight="bold" fill="#0f172a" text-anchor="middle">Multipolar Cayley-Dickson Tower CD(mu, k) of Dimension 2^k (k = 0, 1, 2, 3, 4, ...)</text>
+<rect x="22.00" y="48.00" width="120.00" height="128.00" fill="#ffffff" stroke="#475569" stroke-width="1.50"/>
+<text x="82.00" y="68.00" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#475569" text-anchor="middle">k=0: 1D R</text>
+<line x1="32.00" y1="78.00" x2="132.00" y2="78.00" stroke="#e2e8f0" stroke-width="0.80"/>
+<text x="82.00" y="98.00" font-family="Helvetica, Arial, sans-serif" font-size="8.0" font-weight="normal" fill="#334155" text-anchor="middle">Ordered Field</text>
+<text x="82.00" y="120.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">Pole 1/x at 0</text>
+<text x="82.00" y="154.00" font-family="Helvetica, Arial, sans-serif" font-size="7.6" font-weight="bold" fill="#059669" text-anchor="middle">0 NaN Dipolar</text>
+<rect x="150.00" y="48.00" width="120.00" height="128.00" fill="#ffffff" stroke="#0284c7" stroke-width="1.50"/>
+<text x="210.00" y="68.00" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#0284c7" text-anchor="middle">k=1: 2D C(mu0)</text>
+<line x1="160.00" y1="78.00" x2="260.00" y2="78.00" stroke="#e2e8f0" stroke-width="0.80"/>
+<text x="210.00" y="98.00" font-family="Helvetica, Arial, sans-serif" font-size="8.0" font-weight="normal" fill="#334155" text-anchor="middle">Loses Order</text>
+<text x="210.00" y="120.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">S^1 / Light Line</text>
+<text x="210.00" y="154.00" font-family="Helvetica, Arial, sans-serif" font-size="7.6" font-weight="bold" fill="#059669" text-anchor="middle">0 NaN Dipolar</text>
+<rect x="278.00" y="48.00" width="120.00" height="128.00" fill="#ffffff" stroke="#4f46e5" stroke-width="1.50"/>
+<text x="338.00" y="68.00" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#4f46e5" text-anchor="middle">k=2: 4D H(mu0,1)</text>
+<line x1="288.00" y1="78.00" x2="388.00" y2="78.00" stroke="#e2e8f0" stroke-width="0.80"/>
+<text x="338.00" y="98.00" font-family="Helvetica, Arial, sans-serif" font-size="8.0" font-weight="normal" fill="#334155" text-anchor="middle">Loses Comm.</text>
+<text x="338.00" y="120.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">T^2 in S^3, IK</text>
+<text x="338.00" y="154.00" font-family="Helvetica, Arial, sans-serif" font-size="7.6" font-weight="bold" fill="#059669" text-anchor="middle">0 NaN Dipolar</text>
+<rect x="406.00" y="48.00" width="120.00" height="128.00" fill="#ffffff" stroke="#0891b2" stroke-width="1.50"/>
+<text x="466.00" y="68.00" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#0891b2" text-anchor="middle">k=3: 8D O(mu0..2)</text>
+<line x1="416.00" y1="78.00" x2="516.00" y2="78.00" stroke="#e2e8f0" stroke-width="0.80"/>
+<text x="466.00" y="98.00" font-family="Helvetica, Arial, sans-serif" font-size="8.0" font-weight="normal" fill="#334155" text-anchor="middle">Loses Assoc.</text>
+<text x="466.00" y="120.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">S^3xS^3, E8 (240)</text>
+<text x="466.00" y="154.00" font-family="Helvetica, Arial, sans-serif" font-size="7.6" font-weight="bold" fill="#059669" text-anchor="middle">0 NaN Dipolar</text>
+<rect x="534.00" y="48.00" width="120.00" height="128.00" fill="#ffffff" stroke="#be185d" stroke-width="1.50"/>
+<text x="594.00" y="68.00" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#be185d" text-anchor="middle">k&gt;=4: 2^k-ions</text>
+<line x1="544.00" y1="78.00" x2="644.00" y2="78.00" stroke="#e2e8f0" stroke-width="0.80"/>
+<text x="594.00" y="98.00" font-family="Helvetica, Arial, sans-serif" font-size="8.0" font-weight="normal" fill="#334155" text-anchor="middle">Zero Divisors</text>
+<text x="594.00" y="120.00" font-family="Helvetica, Arial, sans-serif" font-size="7.8" font-weight="bold" fill="#0f172a" text-anchor="middle">x*conj(x)=N(x)*1</text>
+<text x="594.00" y="154.00" font-family="Helvetica, Arial, sans-serif" font-size="7.6" font-weight="bold" fill="#059669" text-anchor="middle">0 NaN Dipolar</text>
+<rect x="22.00" y="192.00" width="636.00" height="46.00" fill="#ecfdf5" stroke="#059669" stroke-width="1.20"/>
+<text x="340.00" y="211.00" font-family="Helvetica, Arial, sans-serif" font-size="8.6" font-weight="bold" fill="#047857" text-anchor="middle">Inductive Lean 4 Theorem (All k in N):  x * conj(x) = N(x)*1  &amp;  x * inv_eps(x) + r_eps(x)*1 = 1</text>
+<text x="340.00" y="227.00" font-family="Helvetica, Arial, sans-serif" font-size="8.0" font-weight="normal" fill="#0f172a" text-anchor="middle">Global Bound: |N / (N^2 + eps^2)| &lt;= 1 / (2*eps) across ALL multipolar vertices mu in [-1, 1]^k</text>
+</svg>

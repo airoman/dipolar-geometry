@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dipolar Geometry Interactive Lab — 2^k-D Tower, Clifford Hinge & IEEE-754 Error Bounds</title>
+<style>
+  :root {
+    --bg: #0b1020; --panel: #111932; --border: #2a3b63;
+    --cyan: #22d3ee; --gold: #fbbf24; --green: #34d399; --red: #f87171; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 1.35rem; margin: 0 0 6px; color: var(--cyan); }
+  p.sub { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+  label span { color: var(--gold); font-weight: 700; font-family: monospace; }
+  input[type=range] { width: 100%; accent-color: var(--cyan); margin-top: 4px; }
+  .stat { background: #0b1328; border: 1px solid #1e2d4f; border-radius: 7px; padding: 9px 11px; margin-top: 9px; font-family: monospace; font-size: 0.82rem; line-height: 1.45; }
+  .ok { color: var(--green); font-weight: 700; }
+  .warn { color: var(--red); font-weight: 700; }
+  canvas { width: 100%; height: auto; border-radius: 8px; background: #080d1a; border: 1px solid #1e293b; display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dipolar Geometry Lab: Inductive 2<sup>k</sup>-D Tower, Universal Clifford Hinge &amp; IEEE-754 Error Bounds</h1>
+  <p class="sub">Interactive companion to <code>dipolar-geometry</code> (8 Lean 4 modules, <code>0 sorry</code>). Sweep dimension 2<sup>k</sup> (1D &rarr; 64D), phase angle &vartheta;, and regularization dip &varepsilon;.</p>
+  <div class="grid">
+    <div class="card">
+      <label>Cayley–Dickson Level k (2<sup>k</sup>-D) <span id="lblK">k = 4 (16D Sedenions)</span></label>
+      <input type="range" id="slK" min="0" max="6" step="1" value="4">
+
+      <label>Top Phase Angle &vartheta; (&mu;<sub>k</sub> = cos &vartheta;) <span id="lblTh">180&deg; (&mu; = -1.00)</span></label>
+      <input type="range" id="slTh" min="0" max="360" step="1" value="180">
+
+      <label>Probe Norm N<sub>&mu;</sub>(x) <span id="lblN">0.000</span></label>
+      <input type="range" id="slN" min="-2.0" max="2.0" step="0.005" value="0.0">
+
+      <label>Dipolar Scale &varepsilon; <span id="lblEps">0.200</span></label>
+      <input type="range" id="slEps" min="0.02" max="0.60" step="0.01" value="0.20">
+
+      <div class="stat" id="algebraBox"></div>
+      <div class="stat" id="errorBox"></div>
+    </div>
+    <div class="card">
+      <canvas id="cv" width="700" height="430"></canvas>
+    </div>
+  </div>
+</div>
+<script>
+const slK = document.getElementById('slK');
+const slTh = document.getElementById('slTh');
+const slN = document.getElementById('slN');
+const slEps = document.getElementById('slEps');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+const NAMES = [
+  "1D Real R (Ordered Field)",
+  "2D Complex/Split C(mu)",
+  "4D Coquaternion H(mu)",
+  "8D Octonion O(mu1,mu2) [Max Hurwitz]",
+  "16D Sedenion S(mu) [Moreno Zero Divisors!]",
+  "32D Pathion CD(5) [Non-Alternative]",
+  "64D Chingon CD(6) [Inductive 2^6-D]"
+];
+
+function draw() {
+  const k = parseInt(slK.value, 10);
+  const thDeg = parseFloat(slTh.value);
+  const th = thDeg * Math.PI / 180.0;
+  const mu = Math.cos(th);
+  const N = parseFloat(slN.value);
+  const eps = parseFloat(slEps.value);
+
+  document.getElementById('lblK').textContent = `k = ${k} (${1 << k}D)`;
+  document.getElementById('lblTh').textContent = `${thDeg.toFixed(0)}° (μ = ${mu.toFixed(2)})`;
+  document.getElementById('lblN').textContent = N.toFixed(3);
+  document.getElementById('lblEps').textContent = eps.toFixed(3);
+
+  const s = N / (N * N + eps * eps);
+  const r = (eps * eps) / (N * N + eps * eps);
+  const unity = N * s + r;
+  const ceil = 1.0 / (2.0 * eps);
+  const hingeVal = Math.pow(Math.cos(0.5 * th), 2);
+  const invEnergy = (N >= 0) ? (s * s * N) : 0.0;
+
+  document.getElementById('algebraBox').innerHTML =
+    `<div><b>${NAMES[k]}</b></div>` +
+    `<div>Norm Mult. N(xy)=N(x)N(y): ${k <= 3 ? '<span class="ok">YES (Hurwitz)</span>' : '<span class="warn">NO (Zero Divisors)</span>'}</div>` +
+    `<div>x * conj(x) = N(x)*1: <span class="ok">PROVED (ALL k &isin; &#8469;)</span></div>` +
+    `<div>Dipolar s_&varepsilon;(N): <b>${s.toFixed(5)}</b> (|s| &le; ${ceil.toFixed(3)})</div>` +
+    `<div>Tikhonov N&middot;s + r: <span class="ok">${unity.toFixed(8)}</span></div>` +
+    `<div>2<sup>${k+1}</sup>D Hinge cos&sup2;(&vartheta;/2): <b>${hingeVal.toFixed(5)}</b></div>`;
+
+  const relErr = (Math.abs(N) > 1e-9) ? Math.abs(1.0 - N * s) : 1.0;
+  const fwdBound = (Math.abs(N) > 1e-3) ? ((eps * eps) / Math.pow(Math.abs(N), 3)).toExponential(2) : "N -> 0 (bounded)";
+  document.getElementById('errorBox').innerHTML =
+    `<div><b>Error Bounds (Module 2 &amp; Module 6):</b></div>` +
+    `<div>Rel. Residual |1 - N&middot;s_&varepsilon;|: <b>${relErr.toExponential(3)}</b></div>` +
+    `<div>Cubic Bound &varepsilon;&sup2;/|N|&sup3;: <b>${fwdBound}</b></div>` +
+    `<div>Tensor Inv Energy N&middot;s&sup2;: <b>${invEnergy.toFixed(4)}</b> &le; ${ceil.toFixed(4)}</div>`;
+
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // Top chart: Dipolar s_eps(x) vs Naive 1/x
+  const x0 = 48, y0 = 24, w = 628, h = 210;
+  const yc = y0 + h / 2, xc = x0 + w / 2;
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  ctx.strokeRect(x0, y0, w, h);
+  ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x0 + w, yc); ctx.moveTo(xc, y0); ctx.lineTo(xc, y0 + h); ctx.stroke();
+
+  const mapX = v => x0 + ((v + 2.2) / 4.4) * w;
+  const mapY = v => yc - (v / (ceil * 1.25)) * (h * 0.46);
+
+  // Naive 1/x dashed
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  ctx.strokeStyle = 'rgba(248,113,113,0.6)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+  for (let side of [-1, 1]) {
+    ctx.beginPath();
+    for (let i = 1; i <= 120; i++) {
+      const vx = side * (0.04 + 2.16 * i / 120);
+      const vy = 1.0 / vx;
+      const px = mapX(vx), py = mapY(vy);
+      if (i === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Residual r_eps
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const vx = -2.2 + 4.4 * i / 240;
+    const vr = (eps * eps) / (vx * vx + eps * eps) * ceil;
+    const px = mapX(vx), py = mapY(vr);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Dipolar s_eps
+  ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.6; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) {
+    const vx = -2.2 + 4.4 * i / 240;
+    const vs = vx / (vx * vx + eps * eps);
+    const px = mapX(vx), py = mapY(vs);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Probe dot
+  ctx.fillStyle = '#34d399';
+  ctx.beginPath(); ctx.arc(mapX(N), mapY(s), 6, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`Cyan: Dipolar s_ε(N) [Peak ±1/(2ε) = ±${ceil.toFixed(2)}]   |   Red Dashed: Singular 1/N   |   Gold: Scaled Residual`, x0 + 8, y0 + 16);
+
+  // Bottom chart: Universal Clifford Hinge Sweep
+  const bx0 = 48, by0 = 262, bw = 628, bh = 148;
+  ctx.strokeStyle = '#1e293b'; ctx.strokeRect(bx0, by0, bw, bh);
+  const mapBX = deg => bx0 + (deg / 360.0) * bw;
+  const mapBY = val => by0 + bh - 16 - val * (bh - 34);
+
+  ctx.strokeStyle = '#64748b'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4; ctx.beginPath();
+  for (let d = 0; d <= 360; d += 2) {
+    const rad = d * Math.PI / 180;
+    const v = 0.8 + 0.2 * Math.cos(rad);
+    if (d === 0) ctx.moveTo(mapBX(d), mapBY(v)); else ctx.lineTo(mapBX(d), mapBY(v));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (let d = 0; d <= 360; d += 2) {
+    const rad = d * Math.PI / 180;
+    const v = Math.pow(Math.cos(0.5 * rad), 2);
+    if (d === 0) ctx.moveTo(mapBX(d), mapBY(v)); else ctx.lineTo(mapBX(d), mapBY(v));
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(mapBX(thDeg), mapBY(hingeVal), 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`Purple: Universal 2^(${k}+1)D Clifford Hinge N = cos²(ϑ/2) [Null Cone at ϑ=180°]  |  Gray: Off-Hinge (0.8, 0.2)`, bx0 + 8, by0 + 16);
+}
+
+[slK, slTh, slN, slEps].forEach(el => el.addEventListener('input', draw));
+draw();
+</script>
+</body>
+</html>

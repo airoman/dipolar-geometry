@@ -1,0 +1,303 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=blue!70!black,urlcolor=blue!70!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\OO}{\mathbb{O}}
+\newcommand{\SSed}{\mathbb{S}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{Dipolar Geometry: Phase-Modulated $2^k$-Dimensional Cayley--Dickson Algebras, Universal Clifford Hinges, and Machine-Verified Regularization of Analytic, Kinematic, and Non-Associative Singularities}}
+
+\author{
+  Mariano Mart\'in Ram\'irez Tamayo\\
+  \small Independent Researcher \quad|\quad ORCID: \href{https://orcid.org/0009-0005-6194-1845}{0009-0005-6194-1845}\\
+  \small Formal Archive (Lean~4): \url{https://github.com/airoman/dipolar-geometry}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Classical division singularities---ranging from scalar poles $1/0$ and indeterminate quotients $0/0$ in $\R$, to hyperbolic light-cone blow-ups $N_{-1}(q) = 0$ in split-coquaternions $\widetilde{\HH}$, $180^\circ$ antipodal degeneracies in 3D inverse kinematics, 7-dimensional null cones in split-octonions $\widetilde{\OO}$, and Euclidean zero divisors in 16-dimensional sedenions $\SSed$---arise whenever a real quadratic form $N(x)$ vanishes while algebraic inversion demands $\bar{x}/N(x)$.
+
+In this foundational monograph, we construct and formally verify \textbf{Dipolar Geometry} in \textbf{Lean~4} (Mathlib4 \texttt{v4.36.0}, 8 foundational modules, \texttt{autoImplicit = false}, zero \texttt{sorry}, compile-time locked to standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) across arbitrary $2^k$-dimensional multipolar Cayley--Dickson algebras $\mathrm{CD}(\boldsymbol{\mu}, k)$ and composite $m \cdot 2^k$-dimensional tensor bundles. We establish five principal results:
+(1)~Exact forward and relative error identities for the universal \textbf{Dipolar Regularization Operator} $s_\varepsilon(N) = \frac{N}{N^2+\varepsilon^2}$, proving sharp global boundedness $|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}$, cubic far-field error decay $|\frac{1}{N} - s_\varepsilon(N)| \le \frac{\varepsilon^2}{|N|^3}$, and an exact IEEE-754 machine-precision selection law $\varepsilon^2 \le u_{\mathrm{mach}} N_{\min}^2$.
+(2)~A unified branchless resolution of the classical indeterminate forms $1/0$, $0/0$, and symmetric $\infty-\infty$ dipoles.
+(3)~Structural induction over all $k \in \N$ proving that \emph{even beyond Hurwitz's norm-composition wall} ($k \ge 4$, dimension $2^k \ge 16$), every multipolar algebra $\mathrm{CD}(\boldsymbol{\mu}, k)$ satisfies $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$ and exact Tikhonov--Dipolar unity $x *_{\boldsymbol{\mu}} \mathrm{inv}_\varepsilon(x) + r_\varepsilon(N_{\boldsymbol{\mu}}(x))\cdot 1 = 1$.
+(4)~The \textbf{Universal $2^{k+1}$-Dimensional Clifford Hinge Theorem}, proving that across the entire Cayley--Dickson tower, $S^{2^k-1}(1/\sqrt{2}) \times S^{2^k-1}(1/\sqrt{2}) \subset S^{2^{k+1}-1}$ is the unique locus satisfying $N_{\boldsymbol{\mu}[k\mapsto\cos\vartheta]}(x) = \cos^2(\vartheta/2)$ ($\sin(\vartheta/2)\neq 0$) and coincides identically with the split null cone $S^{2^{k+1}-1} \cap \{N_{\boldsymbol{\mu}[k\mapsto -1]} = 0\}$.
+(5)~A sharp quartic-denominator bound $N s_\varepsilon(N)^2 \le \frac{1}{2\varepsilon}$ governing regularized tensor inverses across arbitrary composite dimensions $D = m \cdot 2^k$, paired with zero-trigonometry parametric Cayley maps and quadratic Newton--Schulz sphere contraction.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 17A20, 15A66, 65G50, 53C22, 68V20.\\
+\noindent\textbf{Keywords:} Cayley--Dickson algebras, Tikhonov regularization, coquaternions, octonions, sedenion zero divisors, Clifford torus, $E_8$ lattice, Lean~4 formal verification.
+
+\section{Introduction: Background, GPU Branch Bottlenecks, and Unified Algebra}
+\subsection*{Background and Motivation from Real-Time GPU Computing and 3D Graphics}
+The mathematical program presented in this monograph originated from a concrete bottleneck in modern high-performance computing, real-time 3D graphics, and game-engine physics. Today's GPUs (executing 32-thread SIMT warps or 64-thread wavefronts across Vulkan, DirectX~12, WebGPU, and CUDA) and wide-SIMD CPUs achieve massive throughput only when every lane executes the exact same arithmetic instructions in lockstep. Whenever a geometric algorithm divides by a vector norm, matrix determinant, or hyperbolic quadratic form $N(x)$---whether in physically based rendering (PBR) grazing silhouettes, 3D skeletal skinning, multi-joint inverse kinematics (IK) crossing $\pm 180^\circ$, or neural normalization---classical formulas $\bar{x}/N(x)$ risk catastrophic \texttt{NaN}/\texttt{Inf} propagation at $N(x) = 0$.
+
+Traditionally, software engineers patch these singularities with conditional branch guards such as \texttt{if (abs(N) < eps)}, asymmetrical clamps \texttt{max(N, eps)}, or transcendental functions (\texttt{acos}, \texttt{atan2}, \texttt{sqrt}). On modern GPU architectures, however, a single lane taking a divergent \texttt{if/else} branch serializes the entire warp, flushes CPU branch predictors on mixed streams, saturates scarce Special Function Units (SFUs), and introduces kinked derivatives or sign-symmetry seams. Replacing singular division with the smooth, branchless \emph{Dipolar Operator} $s_\varepsilon(N) = \frac{N}{N^2+\varepsilon^2}$---paired with its exact Tikhonov companion residual $r_\varepsilon(N) = \frac{\varepsilon^2}{N^2+\varepsilon^2}$ satisfying $N s_\varepsilon(N) + r_\varepsilon(N) = 1$---solves this hardware bottleneck with 100\% algebraic precision, zero conditional branches, and zero \texttt{NaN} faults. By machine-verifying these computational structures in \textbf{Lean~4}, techniques forged in GPU shader engineering and real-time gaming kinematics are elevated into universal, reusable theorems across pure algebra, differential geometry, robotics, AI quantization, and mathematical physics.
+
+\subsection*{Singularities Across the Cayley--Dickson Dimensional Ladder}
+Across pure mathematics, mathematical physics, and scientific computing, division singularities have historically been treated as isolated, dimension-dependent pathologies requiring ad-hoc case splits:
+\begin{itemize}
+  \item \textbf{Dimension $1$ ($\R$):} The reciprocal $1/x$ diverges at $x = 0$, while indeterminate quotients $0/0$ and dipole cancellations $\infty - \infty$ require analytic limits or discontinuous \texttt{if}-branches.
+  \item \textbf{Dimension $2$ ($\C(\mu)$):} Split-complex (Lorentz) numbers ($\mu = -1$, $j^2 = +1$) introduce null diagonals $u^2 - v^2 = 0$ on which $(u + vj)^{-1} = \frac{u - vj}{u^2 - v^2}$ blows up.
+  \item \textbf{Dimension $4$ ($\HH(\mu)$):} Phase-modulated coquaternions unify Hamilton's division quaternions $\HH$ ($\mu=+1$, $\mathrm{SU}(2) \to \mathrm{SO}(3)$)~\cite{hamilton1844}, degenerate semi-quaternions $\HH_0$ ($\mu=0$, In\"on\"u--Wigner contraction $\mathfrak{se}(2)$)~\cite{inonu1953}, and Cockle's split-quaternions $\widetilde{\HH} \cong \mathrm{Mat}_2(\R)$ ($\mu=-1$, $\mathrm{AdS}_3 \cong \mathrm{SL}(2,\R)$)~\cite{cockle1849}. At $\mu=-1$, inversion diverges along the 3D light-cone $w^2+x^2 = y^2+z^2$; at $\mu=+1$, classical $\mathrm{SLERP}$ and $\arccos$/$\mathrm{atan2}$ inverse kinematics suffer $\sin\Omega = 0$ poles and $2\pi$ discontinuities at $\pm 180^\circ$~\cite{kavan2008}.
+  \item \textbf{Dimension $8$ ($\OO(\mu_1,\mu_2)$):} By Hurwitz's 1898 composition theorem~\cite{hurwitz1898,dickson1919,baez2002} and Adams' Hopf-invariant-one theorem~\cite{hopf1935,adams1960}, the octonions form the maximal normed division algebra over $\R$, trading associativity for the three Moufang loop identities~\cite{moufang1935,zorn1931,schafer1966} and governing 7D vector cross products~\cite{brown1967,harvey1982}. In split-octonions $\OO(1,-1)$, the 7D null cone $N_{1,-1}(x) = 0$ contains \textbf{80\% ($192/240$) of the minimal roots of the $E_8$ sphere-packing lattice}~\cite{coxeter1946,conway1999,viazovska2017}.
+  \item \textbf{Dimension $2^k \ge 16$ ($\SSed$ and Higher $2^k$-ions):} Crossing Hurwitz's boundary into 16D sedenions $\SSed$ destroys norm multiplicativity $N(xy)=N(x)N(y)$ even in strictly Euclidean signature $(\mu_0,\mu_1,\mu_2,\mu_3) = (+1,+1,+1,+1)$: Moreno~\cite{moreno1998} classified the compact Stiefel-manifold locus of Euclidean zero divisors $U \cdot V = 0$ ($\|U\|=\|V\|\neq 0$).
+\end{itemize}
+
+A natural structural question arises: \emph{Is there a single smooth, branchless algebraic operator that regularizes division across every signature $\boldsymbol{\mu}$ and every Cayley--Dickson dimension $2^k$ ($k \in \N$), even after norm multiplicativity fails at $16\mathrm{D}$?} In this work, we prove affirmatively in Lean~4~\cite{moura2021,mathlib2020} that the quadratic conjugation law $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$ is an unconditional inductive invariant of the entire $2^k$-dimensional multipolar tower, enabling exact Tikhonov--Dipolar regularization~\cite{tikhonov1977} at arbitrary dimension with zero \texttt{NaN}/\texttt{Inf} states.
+
+\section{The Universal Dipolar Operator and Error Analysis}\label{sec:axioms}
+\begin{definition}[Dipolar Scale and Residual]
+For any real scalar or quadratic form $N \in \R$ and regularization scale $\varepsilon > 0$, define the \emph{Dipolar Scale} $s_\varepsilon(N)$ and \emph{Dipolar Residual} $r_\varepsilon(N)$:
+\begin{equation}\label{eq:dipolar_op}
+  s_\varepsilon(N) \coloneqq \frac{N}{N^2 + \varepsilon^2}, \qquad
+  r_\varepsilon(N) \coloneqq \frac{\varepsilon^2}{N^2 + \varepsilon^2}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Global Boundedness, Parity, and Exact Approximation Bounds]\label{thm:dipolar}
+For all $N \in \R$ and $\varepsilon > 0$ (machine-verified in \texttt{UniversalDipolarOperator.lean} and \texttt{DipolarApproximationErrorBounds.lean}):
+\begin{enumerate}
+  \item \textbf{Null-Cone Vanishing \& Parity:} $s_\varepsilon(0) = 0$, $r_\varepsilon(0) = 1$, $s_\varepsilon(-N) = -s_\varepsilon(N)$, and $r_\varepsilon(-N) = r_\varepsilon(N)$.
+  \item \textbf{Sharp Global Ceiling:} $|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}$ for all $N \in \R$, attained uniquely at the symmetric dipole peaks $s_\varepsilon(\pm\varepsilon) = \pm\frac{1}{2\varepsilon}$.
+  \item \textbf{Exact Tikhonov Partition of Unity:} $N\,s_\varepsilon(N) + r_\varepsilon(N) = 1$ identically on $\R$.
+  \item \textbf{Exact Forward Error \& Cubic Far-Field Decay:} Whenever $N \neq 0$,
+  \begin{equation}\label{eq:error_bounds}
+    \frac{1}{N} - s_\varepsilon(N) = \frac{\varepsilon^2}{N(N^2 + \varepsilon^2)}, \qquad
+    \left|\frac{1}{N} - s_\varepsilon(N)\right| \le \frac{\varepsilon^2}{|N|^3}, \qquad
+    \left|1 - N\,s_\varepsilon(N)\right| \le \frac{\varepsilon^2}{N^2}.
+  \end{equation}
+  \item \textbf{IEEE-754 Machine-Precision Rule:} Given target relative tolerance $u_{\mathrm{mach}} > 0$ and minimum operational norm $|N| \ge N_{\min} > 0$, choosing $\varepsilon^2 \le u_{\mathrm{mach}}\,N_{\min}^2$ guarantees $|1 - N\,s_\varepsilon(N)| \le u_{\mathrm{mach}}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Expanding $(|N| - \varepsilon)^2 \ge 0$ gives $2\varepsilon|N| \le N^2 + \varepsilon^2$, yielding (2); (1) and (3) follow directly from $N^2 + \varepsilon^2 > 0$. For $N \neq 0$, bringing $\frac{1}{N} - \frac{N}{N^2+\varepsilon^2}$ to common denominator $N(N^2+\varepsilon^2)$ gives $\frac{N^2+\varepsilon^2 - N^2}{N(N^2+\varepsilon^2)} = \frac{\varepsilon^2}{N(N^2+\varepsilon^2)}$. Since $N^2 + \varepsilon^2 \ge N^2 = |N|^2 > 0$, $|N|(N^2+\varepsilon^2) \ge |N|^3$, establishing both inequalities in~\eqref{eq:error_bounds}. Finally, $\varepsilon^2 \le u_{\mathrm{mach}} N^2$ implies $\frac{\varepsilon^2}{N^2} \le u_{\mathrm{mach}}$, proving (5).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Certified $\varepsilon$-selection rules for unit-normalized manifolds ($N_{\min} \approx 1$) across IEEE-754 formats.}
+\label{tab:ieee_eps}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+\textbf{Floating-Point Format} & \textbf{Unit Roundoff $u_{\mathrm{mach}}$} & \textbf{Recommended $\varepsilon$} & \textbf{Stored $\varepsilon^2$} & \textbf{Peak Ceiling $\frac{1}{2\varepsilon}$}\\
+\midrule
+IEEE-754 \texttt{FP16} & $2^{-11} \approx 4.88 \times 10^{-4}$ & $1.0 \times 10^{-2}$ & $1.0 \times 10^{-4}$ & $5.0 \times 10^{1}$\\
+\texttt{BFloat16} (\texttt{BF16}) & $2^{-8} \approx 3.91 \times 10^{-3}$ & $3.0 \times 10^{-2}$ & $9.0 \times 10^{-4}$ & $1.67 \times 10^{1}$\\
+IEEE-754 \texttt{FP32} & $2^{-24} \approx 5.96 \times 10^{-8}$ & $1.0 \times 10^{-5}$ & $1.0 \times 10^{-10}$ & $5.0 \times 10^{4}$\\
+IEEE-754 \texttt{FP64} & $2^{-53} \approx 1.11 \times 10^{-16}$ & $1.0 \times 10^{-9}$ & $1.0 \times 10^{-18}$ & $5.0 \times 10^{8}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Unified Bridge Across Classical Scalar Indeterminacies}\label{sec:indet}
+Before ascending the hypercomplex tower, Module~3 (\texttt{ClassicalIndeterminaciesBridge.lean}) shows how $s_\varepsilon$ resolves scalar indeterminate forms without branching:
+
+\begin{proposition}[Regularized Quotient $0/0$ and Symmetric Dipole Cancellation $\infty-\infty$]\label{prop:indet}
+Define the dipolar quotient $\mathrm{quot}_\varepsilon(A, B) \coloneqq A\,s_\varepsilon(B) = \frac{AB}{B^2+\varepsilon^2}$ for $A, B \in \R$ and $\varepsilon > 0$. Then:
+\begin{enumerate}
+  \item \textbf{Pole Elimination \& Boundedness:} $\mathrm{quot}_\varepsilon(A, 0) = 0$ for all $A \in \R$, and $|\mathrm{quot}_\varepsilon(A, B)| \le \frac{|A|}{2\varepsilon}$.
+  \item \textbf{Exact Balance Identity:} $B\,\mathrm{quot}_\varepsilon(A, B) + r_\varepsilon(B)\,A = A$ identically.
+  \item \textbf{Directional Ray Recovery:} Along any linear trajectory $A = \lambda B$, $\mathrm{quot}_\varepsilon(\lambda B, B) = \lambda\,\frac{B^2}{B^2+\varepsilon^2} \to \lambda$ as $\varepsilon / |B| \to 0$, while vanishing smoothly at the origin $(0,0)$ where directional limits conflict.
+  \item \textbf{Cauchy Principal Symmetry:} $s_\varepsilon(R) + s_\varepsilon(-R) = 0$ for every $R \in \R$, cancelling opposite singular poles algebraically without $\infty - \infty$ overflow.
+\end{enumerate}
+\end{proposition}
+
+\section{The Inductive \texorpdfstring{$2^k$}{2\^{}k}-Dimensional Multipolar Cayley--Dickson Tower}\label{sec:tower}
+\begin{definition}[Multipolar Cayley--Dickson Tower $\mathrm{CD}(\boldsymbol{\mu}, k)$]
+Let $\boldsymbol{\mu} : \N \to \R$ be an arbitrary multipolar phase schedule. Set $\mathrm{CD}(0) = \R$ with conjugation $\bar{x} = x$, quadratic form $N_{\boldsymbol{\mu}}(x) = x^2$, unit $1$, and real multiplication. Inductively, for $k \ge 0$, $\mathrm{CD}(k+1) = \mathrm{CD}(k) \times \mathrm{CD}(k)$ is equipped with componentwise vector-space operations, unit $1_{k+1} = (1_k, 0_k)$, scalar embedding $\iota(s) = (\iota(s), 0_k)$, and:
+\begin{align}
+  \overline{(a, b)} &\coloneqq (\bar{a}, -b), \qquad
+  N_{\boldsymbol{\mu}}(a, b) \coloneqq N_{\boldsymbol{\mu}}(a) + \mu_k N_{\boldsymbol{\mu}}(b), \label{eq:cd_norm}\\
+  (a, b) *_{\boldsymbol{\mu}} (c, d) &\coloneqq \bigl(a *_{\boldsymbol{\mu}} c - \mu_k (\bar{d} *_{\boldsymbol{\mu}} b),\;\; d *_{\boldsymbol{\mu}} a + b *_{\boldsymbol{\mu}} \bar{c}\bigr). \label{eq:cd_mul}
+\end{align}
+\end{definition}
+
+Each schedule $\boldsymbol{\mu} \in [-1, 1]^k$ parameterizes a continuous $k$-cube of signature deformations bridging Euclidean ($\mu_j = +1$), Galilean/isotropic ($\mu_j = 0$), and split/ultrahyperbolic ($\mu_j = -1$) geometries~\cite{clifford1873,cockle1849,zorn1931}.
+
+\begin{lemma}[Universal Involution \& Bilinear Scaling]\label{lem:conj_mul}
+For every $k \in \N$, every $\boldsymbol{\mu} : \N \to \R$, all $s \in \R$, and all $x, y \in \mathrm{CD}(k)$:
+\begin{equation}
+  \overline{\bar{x}} = x, \quad
+  \overline{x *_{\boldsymbol{\mu}} y} = \bar{y} *_{\boldsymbol{\mu}} \bar{x}, \quad
+  N_{\boldsymbol{\mu}}(\bar{x}) = N_{\boldsymbol{\mu}}(x), \quad
+  N_{\boldsymbol{\mu}}(s\cdot x) = s^2 N_{\boldsymbol{\mu}}(x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Proved by structural induction on $k$ in \texttt{CayleyDicksonArbitraryDim2PowK.lean} and \texttt{ArbitraryEvenDimTensorIsometry.lean}. At step $k+1$, expanding $\overline{(a,b) *_{\boldsymbol{\mu}} (c,d)}$ via~\eqref{eq:cd_mul} and applying the induction hypothesis $\overline{u * v} = \bar{v} * \bar{u}$ together with $\overline{\bar{d}} = d$ matches $(\bar{c}, -d) *_{\boldsymbol{\mu}} (\bar{a}, -b)$ term by term.
+\end{proof}
+
+\begin{theorem}[Universal $2^k$-Dimensional Quadratic Norm Identity \& Dipolar Unity]\label{thm:cd_2powk}
+For \emph{every} $k \in \N$ (dimensions $1, 2, 4, 8, 16, 32, 64, \dots$), \emph{every} multipolar schedule $\boldsymbol{\mu} : \N \to \R$, \emph{every} $\varepsilon > 0$, and \emph{every} $x \in \mathrm{CD}(k)$, define $\mathrm{inv}_\varepsilon(x) \coloneqq s_\varepsilon(N_{\boldsymbol{\mu}}(x))\,\bar{x}$. Then:
+\begin{equation}\label{eq:cd_unity}
+  x *_{\boldsymbol{\mu}} \bar{x} = \iota(N_{\boldsymbol{\mu}}(x)), \qquad
+  x *_{\boldsymbol{\mu}} \mathrm{inv}_\varepsilon(x) + \iota\bigl(r_\varepsilon(N_{\boldsymbol{\mu}}(x))\bigr) = 1_k.
+\end{equation}
+\end{theorem}
+\begin{proof}
+We proceed by induction on $k$ (\texttt{CD.mul\_conj\_self} and \texttt{CD.dipolarCD\_tikhonov\_unity}). For $k=0$, $x\cdot x = x^2$. Assume $u *_{\boldsymbol{\mu}} \bar{u} = \iota(N_{\boldsymbol{\mu}}(u))$ for all $u \in \mathrm{CD}(k)$. Substituting $u = \bar{b}$ and applying Lemma~\ref{lem:conj_mul} gives $\bar{b} *_{\boldsymbol{\mu}} b = \bar{b} *_{\boldsymbol{\mu}} \overline{\bar{b}} = \iota(N_{\boldsymbol{\mu}}(\bar{b})) = \iota(N_{\boldsymbol{\mu}}(b))$. Notice that neither associativity nor commutativity of $\mathrm{CD}(k)$ is invoked! Now for $(a, b) \in \mathrm{CD}(k+1)$:
+\begin{align*}
+  (a, b) *_{\boldsymbol{\mu}} (\bar{a}, -b)
+  &= \bigl(a *_{\boldsymbol{\mu}} \bar{a} - \mu_k (\overline{-b} *_{\boldsymbol{\mu}} b),\;\; (-b) *_{\boldsymbol{\mu}} a + b *_{\boldsymbol{\mu}} \overline{\bar{a}}\bigr) \\
+  &= \bigl(\iota(N_{\boldsymbol{\mu}}(a)) + \mu_k \iota(N_{\boldsymbol{\mu}}(b)),\;\; -(b *_{\boldsymbol{\mu}} a) + (b *_{\boldsymbol{\mu}} a)\bigr)
+  = \iota(N_{\boldsymbol{\mu}}(a, b)).
+\end{align*}
+Scaling on the right by $s_\varepsilon(N_{\boldsymbol{\mu}}(x))$ and adding $\iota(r_\varepsilon(N_{\boldsymbol{\mu}}(x)))$ yields $\iota\bigl(N_{\boldsymbol{\mu}}(x) s_\varepsilon(N_{\boldsymbol{\mu}}(x)) + r_\varepsilon(N_{\boldsymbol{\mu}}(x))\bigr) = \iota(1) = 1_k$ by Theorem~\ref{thm:dipolar}(3).
+\end{proof}
+
+\begin{remark}[Why Dipolar Geometry Survives Beyond Hurwitz's Wall]
+At $k = 4$ ($16\mathrm{D}$ sedenions $\SSed$) and all higher $2^k\mathrm{D}$ algebras, zero divisors $U * V = 0$ prevent $(U * V)^{-1} = V^{-1} * U^{-1}$ from holding because $N(U * V) = 0 \neq N(U)N(V)$. Yet Theorem~\ref{thm:cd_2powk} requires \emph{only} conjugation anti-automorphism and $\R$-bilinearity---both of which hold for all $k \in \N$. Consequently, every individual element $x \in \mathrm{CD}(k)$ possesses a globally bounded dipolar inverse satisfying exact Tikhonov unity.
+\end{remark}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_multipolar_cd_tower_2powk.pdf}
+  \caption{The inductive multipolar Cayley--Dickson tower $\mathrm{CD}(\boldsymbol{\mu}, k)$ of dimension $2^k$ ($k \in \N$), showing preserved dipolar conservation laws beyond Hurwitz's 8D composition boundary.}
+  \label{fig:tower}
+\end{figure}
+
+\section{The Universal \texorpdfstring{$2^{k+1}$}{2\^{}(k+1)}-Dimensional Clifford Hinge Theorem}\label{sec:hinge}
+In 4D phase-modulated coquaternions~\cite{cockle1849}, the flat Clifford torus $\mathbb{T}^2 \subset S^3$ acts as an invariant geometric hinge between $\HH$ and $\widetilde{\HH}$; in 8D octonions, $S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) \subset S^7$ plays the analogous role and hosts $192$ of the $240$ roots of $E_8$~\cite{coxeter1946,viazovska2017}. Module~5 (\texttt{HigherCliffordHinge2PowK.lean}) proves that both results are special cases of a single theorem valid for \emph{all} $k \in \N$:
+
+\begin{theorem}[Universal $2^{k+1}$-Dimensional Clifford Hinge]\label{thm:hinge}
+Let $k \in \N$, let $\boldsymbol{\mu} : \N \to \R$ be any base schedule, and for $m \in \R$ let $\boldsymbol{\mu}[k \mapsto m]$ denote the schedule overriding index $k$ with $m$. For any $x = (a, b) \in \mathrm{CD}(k+1)$ satisfying the unit-sphere normalization $N_{\boldsymbol{\mu}}(a) + N_{\boldsymbol{\mu}}(b) = 1$ and any phase angle $\vartheta \in \R$ with $\sin(\vartheta/2) \neq 0$:
+\begin{align}
+  N_{\boldsymbol{\mu}[k \mapsto \cos\vartheta]}(a, b) = \cos^2(\vartheta / 2)
+  &\iff \Bigl(N_{\boldsymbol{\mu}}(a) = \tfrac{1}{2} \;\wedge\; N_{\boldsymbol{\mu}}(b) = \tfrac{1}{2}\Bigr) \label{eq:hinge_iff}\\
+  &\iff \Bigl(N_{\boldsymbol{\mu}[k \mapsto +1]}(a, b) = 1 \;\wedge\; N_{\boldsymbol{\mu}[k \mapsto -1]}(a, b) = 0\Bigr). \label{eq:hinge_cone}
+\end{align}
+\end{theorem}
+\begin{proof}
+Since $N_{\boldsymbol{\mu}}(a)$ and $N_{\boldsymbol{\mu}}(b)$ inspect only indices $i < k$ (\texttt{cd\_normSq\_congr\_lt}), $N_{\boldsymbol{\mu}[k\mapsto m]}(a,b) = N_{\boldsymbol{\mu}}(a) + m\,N_{\boldsymbol{\mu}}(b)$. Using $\cos\vartheta = 2\cos^2(\vartheta/2) - 1$ and $N_{\boldsymbol{\mu}}(a) = 1 - N_{\boldsymbol{\mu}}(b)$, subtracting $\cos^2(\vartheta/2)$ yields:
+\[
+  N_{\boldsymbol{\mu}[k\mapsto\cos\vartheta]}(a,b) - \cos^2(\vartheta/2) = \bigl(1 - 2 N_{\boldsymbol{\mu}}(b)\bigr)\sin^2(\vartheta/2).
+\]
+Since $\sin(\vartheta/2) \neq 0$, this vanishes if and only if $N_{\boldsymbol{\mu}}(b) = 1/2$, hence $N_{\boldsymbol{\mu}}(a) = 1/2$, which is equivalent to $N_{\boldsymbol{\mu}}(a) + N_{\boldsymbol{\mu}}(b) = 1$ and $N_{\boldsymbol{\mu}}(a) - N_{\boldsymbol{\mu}}(b) = 0$.
+\end{proof}
+
+\section{Composite \texorpdfstring{$D = m \cdot 2^k$}{D = m * 2\^{}k} Tensor Bundles and Zero-Trig Primitives}\label{sec:tensors}
+Real-world manifolds often have dimensions $D$ that are not powers of two (e.g., $6\mathrm{D}$ rigid twists, $24\mathrm{D}$ Leech-scale lattices~\cite{conway1999}, or $64\mathrm{D} = 8 \times 8\mathrm{D}$ strategic state boards). Representing $\Psi \in \mathrm{CD}(k)^m$ ($D = m\cdot 2^k$, covering \emph{every} positive integer $D = m\cdot 2^0$) with collective quadratic energy $\mathcal{E}_{\boldsymbol{\mu}}(\Psi) \coloneqq \sum_{i=0}^{m-1} N_{\boldsymbol{\mu}}(\Psi_i)$ and regularized inverse $(\mathcal{I}_\varepsilon\Psi)_i \coloneqq s_\varepsilon(\mathcal{E}_{\boldsymbol{\mu}}(\Psi))\,\overline{\Psi_i}$, Module~6 (\texttt{ArbitraryEvenDimTensorIsometry.lean}) proves:
+
+\begin{theorem}[Quartic-Denominator Inverse Energy Bound]\label{thm:tensor_bound}
+For all $\varepsilon > 0$ and any tensor $\Psi \in \mathrm{CD}(k)^m$ with $\mathcal{E}_{\boldsymbol{\mu}}(\Psi) \ge 0$:
+\begin{equation}
+  \sum_{i=0}^{m-1} N_{\boldsymbol{\mu}}(\Psi_i)\,s_\varepsilon(\mathcal{E}_{\boldsymbol{\mu}}(\Psi)) + r_\varepsilon(\mathcal{E}_{\boldsymbol{\mu}}(\Psi)) = 1, \qquad
+  \mathcal{E}_{\boldsymbol{\mu}}(\mathcal{I}_\varepsilon\Psi) = \frac{\mathcal{E}_{\boldsymbol{\mu}}(\Psi)^3}{\bigl(\mathcal{E}_{\boldsymbol{\mu}}(\Psi)^2 + \varepsilon^2\bigr)^2} \le \frac{1}{2\varepsilon}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:conj_mul}, $\mathcal{E}_{\boldsymbol{\mu}}(\mathcal{I}_\varepsilon\Psi) = s_\varepsilon(N)^2 N = \frac{N^3}{(N^2+\varepsilon^2)^2}$ for $N = \mathcal{E}_{\boldsymbol{\mu}}(\Psi) \ge 0$. The exact polynomial decomposition
+\[
+  (N^2 + \varepsilon^2)^2 - 2\varepsilon N^3 = N^2(N - \varepsilon)^2 + \varepsilon^2 N^2 + \varepsilon^4 \ge 0
+\]
+implies $2\varepsilon N^3 \le (N^2 + \varepsilon^2)^2$, dividing through by $2\varepsilon(N^2+\varepsilon^2)^2 > 0$ yields $\mathcal{E}_{\boldsymbol{\mu}}(\mathcal{I}_\varepsilon\Psi) \le \frac{1}{2\varepsilon}$.
+\end{proof}
+
+Finally, Module~7 (\texttt{CayleyRotorAndNewtonPolishGeneral.lean}) certifies the two universal zero-trigonometry primitives shared across all companion GPU/robotics kernels~\cite{higham2008}:
+\begin{enumerate}
+  \item \textbf{Parametric Cayley Unit Identity:} $\bigl(\frac{1 - \mu s}{1 + \mu s}\bigr)^2 + \mu\frac{4s}{(1 + \mu s)^2} = 1$ for all $1 + \mu s \neq 0$.
+  \item \textbf{Newton--Schulz Quadratic Sphere Contraction:} Scaling $x \in \mathrm{CD}(k)$ by $c(N) = \frac{3 - N}{2}$ ($N = N_{\boldsymbol{\mu}}(x)$) satisfies $1 - N_{\boldsymbol{\mu}}(c(N)x) = \frac{1}{4}(1 - N)^2(4 - N)$, hence $|1 - N_{\boldsymbol{\mu}}(c(N)x)| \le (1 - N)^2$ for all $N \in [0, 3]$.
+\end{enumerate}
+
+\section{Lean~4 Formal Verification \& Companion Repositories}\label{sec:appendices}
+All 8 modules in \texttt{lean\_project/DipolarGeometryFoundations/} (Table~\ref{tab:lean_modules}) compile under Lean~4 \texttt{v4.36.0} with \texttt{autoImplicit = false}, zero \texttt{sorry}, and a compile-time \texttt{\#guard\_msgs in \#print axioms} check in \texttt{FoundationalSynthesis.lean}.
+
+\paragraph{Scope of Machine Verification (What Lean~4 Formalizes and What It Does Not).}
+Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers $\R$, Lean~4 certifies with 100\% mathematical certainty every algebraic identity, conjugation anti-homomorphism, inductive $2^k$-dimensional norm law $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$, Tikhonov--Dipolar partition of unity, global amplitude bound $|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}$, exact forward/relative truncation inequality ($|1 - N s_\varepsilon(N)| \le \varepsilon^2 / N^2$), universal $2^{k+1}$-dimensional Clifford Hinge equivalence, and Newton--Schulz contraction theorem in this paper, relying strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero unproved assumptions. Conversely, Lean~4 does \emph{not} model physical silicon microarchitecture---such as GPU warp schedulers, CPU branch-predictor pipelines, cache hierarchies, or wall-clock millisecond speedups---nor transistor-level IEEE-754 subnormal rounding circuits; instead, Lean~4 proves the exact analytical error bounds that govern IEEE-754 $\varepsilon$-selection (Table~\ref{tab:ieee_eps}), while hardware throughput gains are validated empirically in our companion C++17 and GPU shader benchmarks. Table~\ref{tab:appendices} indexes the complete suite of sibling Lean~4 repositories that extend this foundation across specialized domains.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Summary of the 8 Machine-Verified Lean~4 Modules in \texttt{dipolar-geometry} (\texttt{0 sorry}).}
+\label{tab:lean_modules}
+\begin{tabular}{@{}clp{8.2cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Module (\texttt{.lean})} & \textbf{Principal Certified Theorems}\\
+\midrule
+1 & \texttt{UniversalDipolarOperator} & \texttt{dipolarScale\_abs\_le}, \texttt{dipolar\_tikhonov\_partition}, \texttt{dipolarScale\_at\_poles}\\
+2 & \texttt{DipolarApproximationErrorBounds} & \texttt{dipolar\_forward\_error\_abs\_le\_cubic}, \texttt{dipolar\_machine\_precision\_eps\_rule}\\
+3 & \texttt{ClassicalIndeterminaciesBridge} & \texttt{dipolarQuotient\_tikhonov\_balance}, \texttt{dipolar\_cauchy\_principal\_symmetry}\\
+4 & \texttt{CayleyDicksonArbitraryDim2PowK} & \texttt{CD.conj\_mul}, \texttt{CD.mul\_conj\_self}, \texttt{CD.dipolarCD\_tikhonov\_unity} (all $k \in \N$)\\
+5 & \texttt{HigherCliffordHinge2PowK} & \texttt{universal\_2powk\_clifford\_hinge\_iff}, split light-cone equivalence (all $k \in \N$)\\
+6 & \texttt{ArbitraryEvenDimTensorIsometry} & \texttt{dipolarTensor\_tikhonov\_partition}, \texttt{dipolarTensorInv\_normSq\_le} ($D = m\cdot 2^k$)\\
+7 & \texttt{CayleyRotorAndNewtonPolishGeneral} & \texttt{parametric\_cayley\_unit\_norm}, \texttt{newtonPolish\_quadratic\_contraction}\\
+8 & \texttt{FoundationalSynthesis} & \texttt{dipolar\_geometry\_foundational\_synthesis} + \texttt{\#guard\_msgs} axiom lock\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Verified Companion Repositories (Lean~4, zero \texttt{sorry}) Serving as Formal Appendices.}
+\label{tab:appendices}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Companion Repository} & \textbf{Dimension \& Scope} & \textbf{Key Certified Contributions}\\
+\midrule
+\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, error \& tensor bounds (8 modules)\\
+\texttt{dipolar-singularity-resolution} & $1\mathrm{D}$--$2\mathrm{D}$ ($\R, \C$) & Classical poles $1/0, 0/0, \infty-\infty$, Sokhotski--Plemelj \& UV (16 modules)\\
+\texttt{dipolar-gpu-shaders} & GPU Compute / 3D & Branchless GLSL, HLSL, WGSL, CUDA \& Unity PBR/ML kernels\\
+\texttt{dipolar-coquaternion-geometry} & $4\mathrm{D}$ $\HH(\mu)$ & $\mathbb{T}^2 \subset S^3$ hinge, zero-trig 3D IK ($3.73\times$), $\mathrm{SL}(2,\R)$ Iwasawa (16 modules)\\
+\texttt{dipolar-octonion-geometry} & $8\mathrm{D}$--$16\mathrm{D}$ $\OO,\SSed$ & $S^3\times S^3 \subset S^7$, $192/240$ $E_8$ null cone, 6DoF, Moreno 16D (16 modules)\\
+\texttt{dipolar-past-future-algebra} & $2\mathrm{D}$ Temporal & Hyperbolic light-cone pairs \& Hankel amplification (11 modules)\\
+\texttt{double-slit-phase-geometry} & Quantum $\mathbb{T}^2\subset S^3$ & Englert complementarity, quantum eraser \& Tsirelson bound (8 modules)\\
+\texttt{riemann-dipolar-geometry} & Analytic $\zeta(s)$ & Critical-line dipolar phase geometry \& spectral identities (42 modules)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+Dipolar Geometry provides a single, machine-checked algebraic foundation for singularity-free analysis and computation across arbitrary $2^k$-dimensional multipolar Cayley--Dickson algebras and composite $m\cdot 2^k$-dimensional tensor spaces. Because $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$ and the $2^{k+1}$-dimensional Clifford Hinge theorem hold inductively for every $k \in \N$, classical poles, Lorentzian light-cones, and sedenionic zero divisors are governed by one unified Tikhonov--Dipolar conservation law.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{hamilton1844} W.~R.~Hamilton, ``On quaternions; or on a new system of imaginaries in algebra,'' \emph{Phil.\ Mag.}, vol.~25, no.~163, pp.~10--13, 1844.
+\bibitem{cockle1849} J.~Cockle, ``On systems of algebra involving more than one imaginary,'' \emph{Phil.\ Mag.}, vol.~35, no.~238, pp.~434--437, 1849.
+\bibitem{clifford1873} W.~K.~Clifford, ``Preliminary sketch of biquaternions,'' \emph{Proc.\ London Math.\ Soc.}, vol.~4, pp.~381--395, 1873.
+\bibitem{hurwitz1898} A.~Hurwitz, ``\"Uber die Composition der quadratischen Formen von beliebig vielen Variabeln,'' \emph{Nachr.\ Ges.\ Wiss.\ G\"ottingen}, pp.~309--316, 1898.
+\bibitem{dickson1919} L.~E.~Dickson, ``On quaternions and their generalization and the history of the eight square theorem,'' \emph{Ann.\ of Math.}, vol.~20, no.~3, pp.~155--171, 1919.
+\bibitem{zorn1931} M.~Zorn, ``Theorie der alternativen Ringe,'' \emph{Abh.\ Math.\ Sem.\ Univ.\ Hamburg}, vol.~8, pp.~123--147, 1931.
+\bibitem{moufang1935} R.~Moufang, ``Zur Struktur von Alternativk\"orpern,'' \emph{Math.\ Ann.}, vol.~110, pp.~416--430, 1935.
+\bibitem{hopf1935} H.~Hopf, ``\"Uber die Abbildungen von Sph\"aren auf Sph\"aren niedrigerer Dimension,'' \emph{Fund.\ Math.}, vol.~25, pp.~427--440, 1935.
+\bibitem{coxeter1946} H.~S.~M.~Coxeter, ``Integral Cayley numbers,'' \emph{Duke Math.\ J.}, vol.~13, no.~4, pp.~561--578, 1946.
+\bibitem{inonu1953} E.~In\"on\"u and E.~P.~Wigner, ``On the contraction of groups and their representations,'' \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.~39, no.~6, pp.~510--524, 1953.
+\bibitem{adams1960} J.~F.~Adams, ``On the non-existence of elements of Hopf invariant one,'' \emph{Ann.\ of Math.}, vol.~72, no.~1, pp.~20--104, 1960.
+\bibitem{schafer1966} R.~D.~Schafer, \emph{An Introduction to Nonassociative Algebras}. Academic Press, 1966.
+\bibitem{brown1967} R.~B.~Brown and A.~Gray, ``Vector cross products,'' \emph{Comment.\ Math.\ Helv.}, vol.~42, pp.~222--236, 1967.
+\bibitem{tikhonov1977} A.~N.~Tikhonov and V.~Y.~Arsenin, \emph{Solutions of Ill-Posed Problems}. Winston / Wiley, 1977.
+\bibitem{harvey1982} R.~Harvey and H.~B.~Lawson, ``Calibrated geometries,'' \emph{Acta Math.}, vol.~148, pp.~47--157, 1982.
+\bibitem{moreno1998} G.~Moreno, ``The zero divisors of the Cayley--Dickson algebras over the real numbers,'' \emph{Bol.\ Soc.\ Mat.\ Mexicana}, vol.~4, no.~1, pp.~13--28, 1998.
+\bibitem{conway1999} J.~H.~Conway and N.~J.~A.~Sloane, \emph{Sphere Packings, Lattices and Groups}, 3rd~ed. Springer, 1999.
+\bibitem{baez2002} J.~C.~Baez, ``The octonions,'' \emph{Bull.\ Amer.\ Math.\ Soc.}, vol.~39, no.~2, pp.~145--205, 2002.
+\bibitem{higham2008} N.~J.~Higham, \emph{Functions of Matrices: Theory and Computation}. SIAM, 2008.
+\bibitem{kavan2008} L.~Kavan, S.~Collins, J.~\v{Z}\'ara, and C.~O'Sullivan, ``Geometric skinning with approximate dual quaternion blending,'' \emph{ACM Trans.\ Graph.}, vol.~27, no.~4, pp.~1--23, 2008.
+\bibitem{viazovska2017} M.~S.~Viazovska, ``The sphere packing problem in dimension 8,'' \emph{Ann.\ of Math.}, vol.~185, no.~3, pp.~991--1015, 2017.
+\bibitem{mathlib2020} The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ ACM SIGPLAN CPP}, pp.~367--381, 2020.
+\bibitem{moura2021} L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI 12699, pp.~625--635, 2021.
+\end{thebibliography}
+
+\end{document}
