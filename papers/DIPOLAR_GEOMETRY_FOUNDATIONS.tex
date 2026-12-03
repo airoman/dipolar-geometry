@@ -68,12 +68,13 @@ Across pure mathematics, mathematical physics, and scientific computing, divisio
 A natural structural question arises: \emph{Is there a single smooth, branchless algebraic operator that regularizes division across every signature $\boldsymbol{\mu}$ and every Cayley--Dickson dimension $2^k$ ($k \in \N$), even after norm multiplicativity fails at $16\mathrm{D}$?} In this work, we prove affirmatively in Lean~4~\cite{moura2021,mathlib2020} that the quadratic conjugation law $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$ is an unconditional inductive invariant of the entire $2^k$-dimensional multipolar tower, enabling exact Tikhonov--Dipolar regularization~\cite{tikhonov1977} at arbitrary dimension with zero \texttt{NaN}/\texttt{Inf} states.
 
 \section{The Universal Dipolar Operator and Error Analysis}\label{sec:axioms}
-\begin{definition}[Dipolar Scale and Residual]
+\begin{definition}[Dipolar Scale and Residual --- Classical Cauchy--Tikhonov Identification]
 For any real scalar or quadratic form $N \in \R$ and regularization scale $\varepsilon > 0$, define the \emph{Dipolar Scale} $s_\varepsilon(N)$ and \emph{Dipolar Residual} $r_\varepsilon(N)$:
 \begin{equation}\label{eq:dipolar_op}
-  s_\varepsilon(N) \coloneqq \frac{N}{N^2 + \varepsilon^2}, \qquad
+  s_\varepsilon(N) \coloneqq \frac{N}{N^2 + \varepsilon^2} = \operatorname{Re}\!\left(\frac{1}{N + i\varepsilon}\right) = \frac{d}{dN}\!\left(\tfrac{1}{2}\ln(N^2 + \varepsilon^2)\right), \qquad
   r_\varepsilon(N) \coloneqq \frac{\varepsilon^2}{N^2 + \varepsilon^2}.
 \end{equation}
+In scalar analysis and inverse problems, $s_\varepsilon(N)$ is the classical real Cauchy resolvent and rank-1 Tikhonov pseudoinverse ($\lambda = \varepsilon^2$)~\cite{tikhonov1977}; our contribution below is its machine-verified inductive lifting across arbitrary $2^k$-dimensional multipolar Cayley--Dickson algebras and composite tensor bundles.
 \end{definition}
 
 \begin{theorem}[Global Boundedness, Parity, and Exact Approximation Bounds]\label{thm:dipolar}
