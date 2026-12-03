@@ -5,11 +5,12 @@ import DipolarGeometryFoundations.CayleyDicksonArbitraryDim2PowK
 import DipolarGeometryFoundations.HigherCliffordHinge2PowK
 import DipolarGeometryFoundations.ArbitraryEvenDimTensorIsometry
 import DipolarGeometryFoundations.CayleyRotorAndNewtonPolishGeneral
+import DipolarGeometryFoundations.VariationalAndDimensionalPhaseTransition
 
 /-!
-# Module 8: Grand Foundational Synthesis of Dipolar Geometry (`2^k`-D & `m · 2^k`-D)
+# Module 9 (Synthesis): Grand Foundational Synthesis of Dipolar Geometry (`2^k`-D & `m · 2^k`-D)
 
-Unites all 7 foundational modules into a single kernel-verified master theorem
+Unites all 8 foundational & classification modules into a single kernel-verified master theorem
 `dipolar_geometry_foundational_synthesis` with `autoImplicit = false`, `0 sorry`,
 and compile-time `#guard_msgs` verification of the standard Lean 4 axiom footprint
 `[propext, Classical.choice, Quot.sound]`.
@@ -46,8 +47,19 @@ theorem dipolar_geometry_foundational_synthesis :
     -- (7) Zero-Trig Parametric Cayley Projection & Quadratic Newton–Schulz Sphere Contraction
     (∀ (μ s N : ℝ), 1 + μ * s ≠ 0 → 0 ≤ N → N ≤ 3 →
       cayleyScalarPart μ s ^ 2 + μ * cayleyVectorWeight μ s = 1 ∧
-      |1 - newtonPolishFactor N ^ 2 * N| ≤ (1 - N) ^ 2) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      |1 - newtonPolishFactor N ^ 2 * N| ≤ (1 - N) ^ 2) ∧
+    -- (8) Unique Variational Minimizer & `k = 2 → k = 3 → k = 4` Dimensional Phase Transition
+    (∀ (ε N s : ℝ), ε > 0 →
+      (dipolarVariationalAction ε N s = dipolarResidual ε N ↔ s = dipolarScale ε N) ∧
+      (∀ (μ : ℕ → ℝ) (x y : CD 3),
+        CD.add (CD.mul μ (CD.mul μ x y) (CD.dipolarInv μ ε y))
+               (CD.smul (dipolarResidual ε (CD.normSq μ y)) x) = x) ∧
+      CD.normSq euclidModuli (CD.sub sedenionMorenoU
+        (CD.add (CD.mul euclidModuli (CD.mul euclidModuli sedenionMorenoU sedenionMorenoV)
+                        (CD.dipolarInv euclidModuli ε sedenionMorenoV))
+                (CD.smul (dipolarResidual ε (CD.normSq euclidModuli sedenionMorenoV)) sedenionMorenoU)))
+        = 32 / (4 + ε ^ 2) ^ 2) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro ε N hε
     exact ⟨dipolarScale_abs_le ε N hε, dipolar_tikhonov_partition ε N hε⟩
   · intro ε N hε hN
@@ -66,6 +78,26 @@ theorem dipolar_geometry_foundational_synthesis :
   · intro μ s N hden h0 h3
     exact ⟨parametric_cayley_unit_norm μ s hden,
            newtonPolish_quadratic_contraction N h0 h3⟩
+  · intro ε N s hε
+    exact ⟨(dipolarScale_unique_variational_minimizer ε N s hε).2,
+           fun μ x y => cd3_moufang_right_dipolar_cancellation μ ε hε x y,
+           (cd4_sedenion_right_cancellation_obstruction ε hε).1⟩
+
+/--
+info: 'DipolarGeometryFoundations.dipolarScale_unique_variational_minimizer' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms dipolarScale_unique_variational_minimizer
+
+/--
+info: 'DipolarGeometryFoundations.cayley_dickson_phase_transition_classification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms cayley_dickson_phase_transition_classification
 
 /--
 info: 'DipolarGeometryFoundations.dipolar_geometry_foundational_synthesis' depends on axioms: [propext,

@@ -223,16 +223,26 @@ Finally, Module~7 (\texttt{CayleyRotorAndNewtonPolishGeneral.lean}) certifies th
   \item \textbf{Newton--Schulz Quadratic Sphere Contraction:} Scaling $x \in \mathrm{CD}(k)$ by $c(N) = \frac{3 - N}{2}$ ($N = N_{\boldsymbol{\mu}}(x)$) satisfies $1 - N_{\boldsymbol{\mu}}(c(N)x) = \frac{1}{4}(1 - N)^2(4 - N)$, hence $|1 - N_{\boldsymbol{\mu}}(c(N)x)| \le (1 - N)^2$ for all $N \in [0, 3]$.
 \end{enumerate}
 
+\subsection{Variational Uniqueness and Cayley--Dickson Phase Transitions (\texttt{Module 8})}
+To establish why the dipolar pair $(s_\varepsilon, r_\varepsilon)$ and dimension $8\mathrm{D}$ ($k=3$) occupy privileged structural positions across the $2^k\mathrm{D}$ tower, Module~8 (\texttt{VariationalAndDimensionalPhaseTransition.lean}) proves two classification theorems:
+\begin{theorem}[Variational Uniqueness \& $k=2 \to 3 \to 4$ Cancellation Phase Transition]\label{thm:phase_transition}
+For every $\varepsilon > 0$:
+\begin{enumerate}
+  \item \textbf{Unique Variational Minimizer:} Defining the regularized inverse action $\mathcal{J}_\varepsilon(N, s) \coloneqq (N s - 1)^2 + \varepsilon^2 s^2$, exact completion of the square gives $\mathcal{J}_\varepsilon(N, s) - r_\varepsilon(N) = (N^2 + \varepsilon^2)\bigl(s - s_\varepsilon(N)\bigr)^2 \ge 0$; hence $r_\varepsilon(N)$ is the exact minimum action and $s = s_\varepsilon(N)$ is its \emph{unique} global minimizer.
+  \item \textbf{Unique $8\mathrm{D}$ Non-Associative Cancellation Apex vs.\ $16\mathrm{D}$ Obstruction:} Within $\mathrm{CD}(k)$: (i) at $k = 2$ ($4\mathrm{D}$ quaternions), multiplication is non-commutative yet globally associative $(xy)z = x(yz)$; (ii) at $k = 3$ ($8\mathrm{D}$ octonions), associativity breaks ($[e_1,e_2,e_4]\neq 0$), yet \emph{universal bilinear dipolar right-cancellation} $(x *_{\boldsymbol{\mu}} y)*_{\boldsymbol{\mu}}\operatorname{inv}_\varepsilon(y) + r_\varepsilon(N_{\boldsymbol{\mu}}(y))\,x = x$ holds for all $x, y \in \mathrm{CD}(3)$ and all $\boldsymbol{\mu}$; and (iii) at $k = 4$ ($16\mathrm{D}$ Euclidean sedenions), explicit Moreno zero divisors $U = (e_1,e_2)$ and $V = (e_4,-e_7)$ ($N(U)=N(V)=2$, $U*V=0$) violate bilinear right-cancellation for \emph{every} $\varepsilon > 0$, leaving exact squared defect norm $\|U - [(U*V)\operatorname{inv}_\varepsilon(V) + r_\varepsilon(N(V))U]\|^2 = \frac{32}{(4 + \varepsilon^2)^2} > 0$ even though univariate self-inversion $V*\operatorname{inv}_\varepsilon(V) + r_\varepsilon(N(V))1 = 1$ holds for all $k \in \N$.
+\end{enumerate}
+\end{theorem}
+
 \section{Lean~4 Formal Verification \& Companion Repositories}\label{sec:appendices}
-All 8 modules in \texttt{lean\_project/DipolarGeometryFoundations/} (Table~\ref{tab:lean_modules}) compile under Lean~4 \texttt{v4.36.0} with \texttt{autoImplicit = false}, zero \texttt{sorry}, and a compile-time \texttt{\#guard\_msgs in \#print axioms} check in \texttt{FoundationalSynthesis.lean}.
+All 9 modules in \texttt{lean\_project/DipolarGeometryFoundations/} (Table~\ref{tab:lean_modules}) compile under Lean~4 \texttt{v4.36.0} with \texttt{autoImplicit = false}, zero \texttt{sorry}, and per-theorem \texttt{\#guard\_msgs in \#print axioms} checks in \texttt{FoundationalSynthesis.lean}.
 
 \paragraph{Scope of Machine Verification (What Lean~4 Formalizes and What It Does Not).}
-Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers $\R$, Lean~4 certifies with 100\% mathematical certainty every algebraic identity, conjugation anti-homomorphism, inductive $2^k$-dimensional norm law $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$, Tikhonov--Dipolar partition of unity, global amplitude bound $|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}$, exact forward/relative truncation inequality ($|1 - N s_\varepsilon(N)| \le \varepsilon^2 / N^2$), universal $2^{k+1}$-dimensional Clifford Hinge equivalence, and Newton--Schulz contraction theorem in this paper, relying strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero unproved assumptions. Conversely, Lean~4 does \emph{not} model physical silicon microarchitecture---such as GPU warp schedulers, CPU branch-predictor pipelines, cache hierarchies, or wall-clock millisecond speedups---nor transistor-level IEEE-754 subnormal rounding circuits; instead, Lean~4 proves the exact analytical error bounds that govern IEEE-754 $\varepsilon$-selection (Table~\ref{tab:ieee_eps}), while hardware throughput gains are validated empirically in our companion C++17 and GPU shader benchmarks. Table~\ref{tab:appendices} indexes the complete suite of sibling Lean~4 repositories that extend this foundation across specialized domains.
+Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers $\R$, Lean~4 certifies with 100\% mathematical certainty every algebraic identity, variational uniqueness proof, $k=2\to 3\to 4$ phase-transition classification, inductive $2^k$-dimensional norm law $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$, Tikhonov--Dipolar partition of unity, global amplitude bound $|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}$, exact forward/relative truncation inequality ($|1 - N s_\varepsilon(N)| \le \varepsilon^2 / N^2$), universal $2^{k+1}$-dimensional Clifford Hinge equivalence, and Newton--Schulz contraction theorem in this paper, relying strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero unproved assumptions. Conversely, Lean~4 does \emph{not} model physical silicon microarchitecture---such as GPU warp schedulers, CPU branch-predictor pipelines, cache hierarchies, or wall-clock millisecond speedups---nor transistor-level IEEE-754 subnormal rounding circuits; instead, Lean~4 proves the exact analytical error bounds that govern IEEE-754 $\varepsilon$-selection (Table~\ref{tab:ieee_eps}), while hardware throughput gains ($6.30\times$ mixed branchless inversion, $1.31\times$ 3D IK, $1.33\times$ 4-bone skinning, $2.47\times$ 6DoF, $5.24\times$ $E_8$ vs.\ LUT) are validated empirically in our companion C++17 and GPU shader benchmarks. Table~\ref{tab:appendices} indexes the complete suite of sibling Lean~4 repositories that extend this foundation across specialized domains.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Summary of the 8 Machine-Verified Lean~4 Modules in \texttt{dipolar-geometry} (\texttt{0 sorry}).}
+\caption{Summary of the 9 Machine-Verified Lean~4 Modules in \texttt{dipolar-geometry} (\texttt{0 sorry}).}
 \label{tab:lean_modules}
 \begin{tabular}{@{}clp{8.2cm}@{}}
 \toprule
@@ -245,7 +255,8 @@ Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers 
 5 & \texttt{HigherCliffordHinge2PowK} & \texttt{universal\_2powk\_clifford\_hinge\_iff}, split light-cone equivalence (all $k \in \N$)\\
 6 & \texttt{ArbitraryEvenDimTensorIsometry} & \texttt{dipolarTensor\_tikhonov\_partition}, \texttt{dipolarTensorInv\_normSq\_le} ($D = m\cdot 2^k$)\\
 7 & \texttt{CayleyRotorAndNewtonPolishGeneral} & \texttt{parametric\_cayley\_unit\_norm}, \texttt{newtonPolish\_quadratic\_contraction}\\
-8 & \texttt{FoundationalSynthesis} & \texttt{dipolar\_geometry\_foundational\_synthesis} + \texttt{\#guard\_msgs} axiom lock\\
+8 & \texttt{VariationalAndDimensionalPhaseTransition} & Unique variational minimizer $\mathcal{J}_\varepsilon$, $k=3$ bilinear cancellation \& $k=4$ obstruction\\
+9 & \texttt{FoundationalSynthesis} & \texttt{dipolar\_geometry\_foundational\_synthesis} + per-theorem \texttt{\#guard\_msgs} axiom lock\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -259,13 +270,13 @@ Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers 
 \toprule
 \textbf{Companion Repository} & \textbf{Dimension \& Scope} & \textbf{Key Certified Contributions}\\
 \midrule
-\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, error \& tensor bounds (8 modules)\\
+\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, $k=2\to 3\to 4$ classification (9 modules)\\
 \texttt{dipolar-singularity-resolution} & $1\mathrm{D}$--$2\mathrm{D}$ ($\R, \C$) & Classical poles $1/0, 0/0, \infty-\infty$, Sokhotski--Plemelj \& UV (16 modules)\\
 \texttt{dipolar-gpu-shaders} & GPU Compute / 3D & Branchless GLSL, HLSL, WGSL, CUDA \& Unity PBR/ML kernels\\
-\texttt{dipolar-coquaternion-geometry} & $4\mathrm{D}$ $\HH(\mu)$ & $\mathbb{T}^2 \subset S^3$ hinge, zero-trig 3D IK ($3.73\times$), $\mathrm{SL}(2,\R)$ Iwasawa (16 modules)\\
-\texttt{dipolar-octonion-geometry} & $8\mathrm{D}$--$16\mathrm{D}$ $\OO,\SSed$ & $S^3\times S^3 \subset S^7$, $192/240$ $E_8$ null cone, 6DoF, Moreno 16D (16 modules)\\
-\texttt{dipolar-past-future-algebra} & $2\mathrm{D}$ Temporal & Hyperbolic light-cone pairs \& Hankel amplification (11 modules)\\
-\texttt{double-slit-phase-geometry} & Quantum $\mathbb{T}^2\subset S^3$ & Englert complementarity, quantum eraser \& Tsirelson bound (8 modules)\\
+\texttt{dipolar-coquaternion-geometry} & $4\mathrm{D}$ $\HH(\mu)$ & $\mathbb{T}^2 \subset S^3$ hinge, zero-trig 3D IK ($1.31\times$) \& skinning ($1.33\times$) (16 modules)\\
+\texttt{dipolar-octonion-geometry} & $8\mathrm{D}$--$16\mathrm{D}$ $\OO,\SSed$ & $S^3\times S^3 \subset S^7$, $192/240$ $E_8$ null cone ($5.24\times$), 6DoF ($2.47\times$) (16 modules)\\
+\texttt{dipolar-past-future-algebra} & $2\mathrm{D}$ Temporal & Hyperbolic light-cone pairs \& $2\times 2/3\times 3$ Hankel masking vs.\ amplification (11 modules)\\
+\texttt{double-slit-phase-geometry} & Quantum $\C^n$ \& $\mathbb{T}^2\subset S^3$ & Hilbert Born law, commuting ($\le 2$) vs.\ Tsirelson ($\le 2\sqrt{2}$) \& $U(2)$ marginals (9 modules)\\
 \texttt{riemann-dipolar-geometry} & Analytic $\zeta(s)$ & Critical-line dipolar phase geometry \& spectral identities (42 modules)\\
 \bottomrule
 \end{tabular}

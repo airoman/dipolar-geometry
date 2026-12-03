@@ -51,7 +51,7 @@ The scalar part $`\frac{1}{2}\|u+v\|^2 + \gamma^2 \ge \gamma^2 > 0`$ stays stric
 
 ### 2.3 Kernel 3: Planetary-Scale Compact 6DoF Bi-Rotor (`dipolar-octonion-geometry`)
 
-Standard $`\mathrm{SE}(3)`$ dual quaternions $`q_r + \epsilon q_d`$ have unbounded dual norm $`\|q_d\|^2 = \frac{1}{4}\|t\|^2 \approx 2.97 \times 10^{12}`$ at $`\|t\| \sim 10^6\text{ m}`$ (`1,000 km`) [2, 11]. Using the 6D Clifford Hinge $`S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) \subset S^7`$, we pack rotation $`r = \mathcal{C}_3(g) \in S^3`$ and horizon-scaled translation $`q_t = \mathcal{C}_3(t / (2L)) \in S^3`$ into one 8-float unit octonion:
+Standard $`\mathrm{SE}(3)`$ dual quaternions $`q_r + \epsilon q_d`$ maintain unit rotational norm $`\|q_r\|^2 = 1`$ while their dual part $`\|q_d\|^2 = \frac{1}{4}\|t\|^2`$ grows quadratically ($`\approx 2.5 \times 10^{11}`$ at $`\|t\| \sim 10^6\text{ m}`$) [2, 11]. Using the 6D Clifford Hinge $`S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) \subset S^7`$, we pack rotation $`r = \mathcal{C}_3(g) \in S^3`$ and horizon-scaled translation $`q_t = \mathcal{C}_3(t / (2L)) \in S^3`$ into one 8-float unit octonion (`< 9e-8` `FP32` round-trip error for $`\|t\| \le 10L`$ via condition number $`\kappa = 1 + \|t\|^2/(4L^2)`$):
 
 $$\Psi = \frac{1}{\sqrt{2}}\,(r,\, q_t) \in S^7 \cap \{N_{1,-1}(\Psi) = 0\}, \qquad \mathcal{C}_3(v) = \frac{1}{1 + \|v\|^2}\bigl(1 - \|v\|^2,\; 2v\bigr).$$
 
@@ -91,20 +91,21 @@ By `dipolar_machine_precision_eps_rule` ($`|1 - N s_\varepsilon(N)| \le \varepsi
 
 ![Figure 2: 20M-Element Branchless Dipolar vs Guarded Benchmark](figures/fig2_branchless_tradeoff_benchmarks.svg)
 
-| Workload & Scale | Conventional Baseline | Baseline Time | Dipolar Kernel | Speedup & Numerical Safety |
+| Workload & Scale (AMD Ryzen 7 7700X, GCC 15.2, `steady_clock` Medians) | Conventional Baseline | Baseline Time | Dipolar Kernel | Speedup & Numerical Safety |
 | :--- | :--- | ---: | ---: | :--- |
-| **20M Clean Inversion (`0%` null)** | Guarded `if (|N| < eps)` | `0.0120 s` | **`0.0116 s`** | **`1.04×`** (`-3.6%` time, `0 NaN`) |
-| **20M Mixed Inversion (`50%` null)** | Guarded `if (|N| < eps)` | `0.0713 s` | **`0.0115 s`** | **`6.19×`** (`0` mispred., `0 NaN`) |
-| **2.0M 3D Inverse Kinematics** | `acos` / `atan2` / `sqrt` | `0.0418 s` | **`0.0112 s`** | **`3.73×`** (`0` $`180^\circ`$ wrap snaps) |
-| **6.4M Skeletal Pose Skinning** | `SLERP` + `sqrt` | `0.0369 s` | **`0.0155 s`** | **`2.38×`** (`0` candy-wrapper collapse) |
-| **10M Planetary 6DoF (`1,000 km`)** | Dual Quat $`\mathrm{SE}(3)`$ | `0.1093 s` | **`0.0502 s`** | **`2.18×`** ( $`N_{S^7} \equiv 1`$ vs. $`3\times 10^{12}`$ ) |
-| **10M 8D E₈ Quantization** | 241-Root Codebook | `3.0804 s` | **`0.5998 s`** | **`5.10×`** (`-13.98%` MSE vs. $`\mathbb{Z}^8`$ ) |
+| **20M Clean Inversion (`0%` null)** | Guarded `if (|N| < eps)` | `12.49 ms` | **`12.19 ms`** | **`1.02×`** (parity, `9.91e-8` rel. err, `0 NaN`) |
+| **20M Mixed Inversion (`50%` null)** | Guarded `if (|N| < eps)` | `75.21 ms` | **`11.94 ms`** | **`6.30×`** (`0` mispred., `0 NaN`) |
+| **6.4M Skeletal Pose Blending** | `SLERP` / Guarded NLERP-`sqrt` | `15.15 / 7.88 ms` | **`7.94 ms`** | **`1.91×`** vs. SLERP (`0.99×` DRAM parity vs. NLERP) |
+| **2.0M Full-Chain 3D IK Steps** | Melax CCD (`sqrt` + guard) | `2.47 ms` | **`1.88 ms`** | **`1.31×`** (`0 / 100,000 NaN` at $`180^\circ`$) |
+| **4.0M 4-Bone Vertex Skinning** | Guarded NLERP-`sqrt` | `6.75 ms` | **`5.06 ms`** | **`1.33×`** iso-functional (`100%` $`180^\circ`$ twist radius) |
+| **10M Planetary 6DoF (`|t| <= 1,000 km`)** | Unit-$`q_r`$ Dual Quat $`\mathrm{SE}(3)`$ | `0.1227 s` | **`0.0497 s`** | **`2.47×`** (`< 9e-8` `FP32` rel. err for $`\|t\| \le 10L`$) |
+| **10M 8D E₈ Quantization** | 241-Root Codebook ($`\mathbb{Z}^8`$: `12.4 ms`) | `3.1127 s` | **`0.5939 s`** | **`5.24×`** vs. LUT (`-13.98%` MSE vs. $`\mathbb{Z}^8`$) |
 
 ## 5. Formal Verification in Lean 4: What Is Certified vs. Empirical
 
-All algebraic identities, non-associative cancellation laws, quadratic sphere-polish contractions, and real-number error bounds ($`|1 - N s_\varepsilon(N)| \le \varepsilon^2 / N^2`$ and $`|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}`$) backing Kernels 1–4 are formally verified in **Lean 4** (`v4.36.0` + Mathlib4, `autoImplicit = false`, `0 sorry`, `#guard_msgs` standard-axiom lock) across the 8 modules of [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry), 16 modules of [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry), and 16 modules of [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry).
+All algebraic identities, variational uniqueness laws, dimensional phase transitions, non-associative cancellation laws, quadratic sphere-polish contractions, and real-number error bounds ($`|1 - N s_\varepsilon(N)| \le \varepsilon^2 / N^2`$ and $`|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}`$) backing Kernels 1–4 are formally verified in **Lean 4** (`v4.36.0` + Mathlib4, `autoImplicit = false`, `0 sorry`, `#guard_msgs` standard-axiom lock) across the 9 modules of [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry), 16 modules of [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry), and 16 modules of [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry).
 
-In natural terms: **Lean 4 certifies the exact mathematical rules and analytical error bounds** over $`\mathbb{R}`$—proving deductively that these branchless formulas preserve algebraic conservation, align 3D/6DoF frames without trigonometric singularities, stratify the 240 $`E_8`$ roots, and remain strictly bounded at $`N = 0`$. Lean 4 does **not** model physical GPU warp schedulers, CPU branch predictors, cache hierarchies, or millisecond wall-clock timings; those hardware performance gains (`6.19×` mixed SIMD, `3.73×` 3D IK, `2.38×` skinning, `2.18×` 6DoF, `5.10×` $`E_8`$) are validated empirically by the compiled C++17 and cross-platform shader benchmarks.
+In natural terms: **Lean 4 certifies the exact mathematical rules and analytical error bounds** over $`\mathbb{R}`$—proving deductively that these branchless formulas uniquely minimize the Tikhonov inverse action, preserve algebraic conservation, align 3D/6DoF frames without trigonometric singularities, stratify the 240 $`E_8`$ roots, and remain strictly bounded at $`N = 0`$. Lean 4 does **not** model physical GPU warp schedulers, CPU branch predictors, cache hierarchies, or millisecond wall-clock timings; those hardware performance gains (`6.30×` mixed branchless inversion, `1.91×` vs. SLERP, `1.31×` 3D IK, `1.33×` 4-bone skinning, `2.47×` 6DoF, `5.24×` $`E_8`$ vs. codebook) are validated empirically by the compiled C++17 and cross-platform shader benchmarks.
 
 ---
 

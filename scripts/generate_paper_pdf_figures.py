@@ -144,26 +144,26 @@ def build_fig2():
     # Left: Clean workload
     c.rect(22, 46, 310, 180, fill="#ffffff", stroke="#cbd5e1", lw=0.9)
     c.text(177, 64, "(a) Clean Workload (0% Singular)", size=8.8, bold=True, align="center")
-    bars_a = [("Naive 1/N", 0.0133, "#94a3b8"), ("Guarded if(|N|<eps)", 0.0120, "#f59e0b"), ("Branchless Dipolar", 0.0116, "#059669")]
+    bars_a = [("Naive 1/N", 0.0133, "#94a3b8"), ("Guarded if(|N|<eps)", 0.0125, "#f59e0b"), ("Branchless Dipolar", 0.0122, "#059669")]
     for i, (lbl, val, col) in enumerate(bars_a):
         y = 88 + i * 38
         w_bar = (val / 0.016) * 145
         c.text(32, y + 12, lbl, size=7.8, bold=(i == 2))
         c.rect(155, y, w_bar, 16, fill=col)
         c.text(155 + w_bar + 6, y + 12, f"{val:.4f}s", size=7.6, bold=True)
-    c.text(177, 212, "SIMD auto-vectorization: -3.6% faster than `if`!", size=7.6, color="#047857", bold=True, align="center")
+    c.text(177, 212, "SIMD auto-vectorization: 1.02x parity vs. `if`!", size=7.6, color="#047857", bold=True, align="center")
 
     # Right: Mixed workload
     c.rect(348, 46, 310, 180, fill="#ffffff", stroke="#cbd5e1", lw=0.9)
     c.text(503, 64, "(b) Mixed Workload (50% Near-Null)", size=8.8, bold=True, align="center")
-    bars_b = [("Guarded if(|N|<eps)", 0.0713, "#dc2626"), ("Naive 1/N (Inf/NaN)", 0.0133, "#94a3b8"), ("Branchless Dipolar", 0.0115, "#059669")]
+    bars_b = [("Guarded if(|N|<eps)", 0.0752, "#dc2626"), ("Naive 1/N (Inf/NaN)", 0.0133, "#94a3b8"), ("Branchless Dipolar", 0.0119, "#059669")]
     for i, (lbl, val, col) in enumerate(bars_b):
         y = 88 + i * 38
         w_bar = (val / 0.080) * 145
         c.text(358, y + 12, lbl, size=7.8, bold=(i == 2))
         c.rect(482, y, w_bar, 16, fill=col)
         c.text(482 + w_bar + 6, y + 12, f"{val:.4f}s", size=7.6, bold=True)
-    c.text(503, 212, "Zero branch misprediction: 6.19x faster & 0 NaN!", size=7.6, color="#047857", bold=True, align="center")
+    c.text(503, 212, "Zero branch misprediction: 6.30x faster & 0 NaN!", size=7.6, color="#047857", bold=True, align="center")
 
     c.save(os.path.join(OUT_DIR, "fig2_branchless_tradeoff_benchmarks"))
 

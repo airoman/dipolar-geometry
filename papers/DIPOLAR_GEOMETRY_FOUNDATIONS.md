@@ -122,11 +122,17 @@ $$(N^2 + \varepsilon^2)^2 - 2\varepsilon N^3 = N^2(N - \varepsilon)^2 + \varepsi
 
 Furthermore, `CayleyRotorAndNewtonPolishGeneral.lean` certifies the zero-trigonometry parametric Cayley identity $`\bigl(\frac{1-\mu s}{1+\mu s}\bigr)^2 + \mu\frac{4s}{(1+\mu s)^2} = 1`$ and the Newton–Schulz quadratic contraction $`1 - \bigl(\frac{3-N}{2}\bigr)^2 N = \frac{1}{4}(1-N)^2(4-N) \implies |1 - N'| \le (1 - N)^2`$ on $`N \in [0, 3]`$.
 
+### 6.2 Variational Uniqueness & `k = 2 → 3 → 4` Phase-Transition Classification (`Module 8`)
+
+In `VariationalAndDimensionalPhaseTransition.lean`, we prove two unifying structural theorems:
+1. **Unique Variational Minimizer:** Defining $`\mathcal{J}_\varepsilon(N, s) \coloneqq (N s - 1)^2 + \varepsilon^2 s^2`$, exact completion of the square gives $`\mathcal{J}_\varepsilon(N, s) - r_\varepsilon(N) = (N^2 + \varepsilon^2)(s - s_\varepsilon(N))^2 \ge 0`$; thus $`r_\varepsilon(N)`$ is the exact minimum action and $`s = s_\varepsilon(N)`$ is its **unique** global minimizer.
+2. **Unique 8D Non-Associative Cancellation Apex vs. 16D Obstruction:** Within `CD k`, $`k = 2`$ (4D quaternions) is non-commutative yet globally associative; $`k = 3`$ (8D octonions) is strictly non-associative ($`[e_1,e_2,e_4]\neq 0`$), **yet** satisfies universal bilinear dipolar right-cancellation $`(x *_{\boldsymbol{\mu}} y)*_{\boldsymbol{\mu}}\mathrm{inv}_\varepsilon(y) + r_\varepsilon(N_{\boldsymbol{\mu}}(y))x = x`$ for all $`x, y \in \mathrm{CD}(3)`$ and all $`\boldsymbol{\mu}`$; whereas at $`k = 4`$ (16D Euclidean sedenions), explicit Moreno zero divisors $`U=(e_1,e_2)`$ and $`V=(e_4,-e_7)`$ ($`N(U)=N(V)=2, U*V=0`$) strictly break bilinear right-cancellation for **every** $`\varepsilon > 0`$ with exact defect squared norm $`\frac{32}{(4+\varepsilon^2)^2} > 0`$ (even though univariate self-inversion survives for all $`k \in \mathbb{N}`$).
+
 ---
 
 ## 7. Lean 4 Formal Verification (`0 sorry`) & Companion Appendices
 
-**What Lean 4 Formalizes vs. What Remains Empirical:** As a formal deductive rule system over Mathlib4's real numbers $`\mathbb{R}`$ (`autoImplicit = false`, `0 sorry`, locked via `#guard_msgs` to standard axioms `[propext, Classical.choice, Quot.sound]`), Lean 4 certifies with 100% deductive certainty every algebraic identity, inductive $`2^k`$-D norm law $`x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1`$, Tikhonov–Dipolar partition of unity, global bound $`|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}`$, exact truncation inequality $`|1 - N s_\varepsilon(N)| \le \varepsilon^2 / N^2`$, universal $`2^{k+1}`$-D Clifford Hinge equivalence, and Newton–Schulz contraction theorem in this paper. Conversely, Lean 4 does **not** model physical silicon hardware—such as GPU warp schedulers, CPU branch predictors, cache hierarchies, wall-clock millisecond speedups, or transistor-level IEEE-754 subnormal circuits; instead, Lean 4 proves the exact analytical error laws governing IEEE-754 $`\varepsilon`$-selection, while hardware speedups (`6.19×` mixed SIMD, `3.73×` 3D IK) are measured empirically in C++17 and GPU benchmarks.
+**What Lean 4 Formalizes vs. What Remains Empirical:** As a formal deductive rule system over Mathlib4's real numbers $`\mathbb{R}`$ (`autoImplicit = false`, `0 sorry`, locked via per-theorem `#guard_msgs` to standard axioms `[propext, Classical.choice, Quot.sound]`), Lean 4 certifies with 100% deductive certainty every algebraic identity, variational uniqueness proof, $`k=2\to 3\to 4`$ phase-transition classification, inductive $`2^k`$-D norm law $`x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1`$, Tikhonov–Dipolar partition of unity, global bound $`|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}`$, exact truncation inequality $`|1 - N s_\varepsilon(N)| \le \varepsilon^2 / N^2`$, universal $`2^{k+1}`$-D Clifford Hinge equivalence, and Newton–Schulz contraction theorem in this paper. Conversely, Lean 4 does **not** model physical silicon hardware—such as GPU warp schedulers, CPU branch predictors, cache hierarchies, wall-clock millisecond speedups, or transistor-level IEEE-754 subnormal circuits; instead, Lean 4 proves the exact analytical error laws governing IEEE-754 $`\varepsilon`$-selection, while hardware speedups (`6.30×` mixed branchless inversion, `1.31×` 3D IK, `1.33×` 4-bone skinning, `2.47×` 6DoF, `5.24×` $`E_8`$ vs. codebook) are measured empirically in C++17 and GPU benchmarks.
 
 | # | Module (`DipolarGeometryFoundations/`) | Principal Certified Theorems |
 | :-: | :--- | :--- |
@@ -137,17 +143,18 @@ Furthermore, `CayleyRotorAndNewtonPolishGeneral.lean` certifies the zero-trigono
 | 5 | `HigherCliffordHinge2PowK.lean` | `universal_2powk_clifford_hinge_iff`, split light-cone equivalence (all $`k \in \mathbb{N}`$ ) |
 | 6 | `ArbitraryEvenDimTensorIsometry.lean` | `dipolarTensor_tikhonov_partition`, `dipolarTensorInv_normSq_le` ($`D = m \cdot 2^k`$) |
 | 7 | `CayleyRotorAndNewtonPolishGeneral.lean` | `parametric_cayley_unit_norm`, `newtonPolish_quadratic_contraction` |
-| 8 | `FoundationalSynthesis.lean` | `dipolar_geometry_foundational_synthesis` + `#guard_msgs` axiom lock |
+| 8 | `VariationalAndDimensionalPhaseTransition.lean` | Unique variational minimizer $`\mathcal{J}_\varepsilon`$, $`k=3`$ bilinear cancellation & $`k=4`$ obstruction |
+| 9 | `FoundationalSynthesis.lean` | `dipolar_geometry_foundational_synthesis` + per-theorem `#guard_msgs` axiom lock |
 
 | Companion Repository | Dimension & Scope | Key Certified Contributions |
 | :--- | :--- | :--- |
-| [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) *(This Repo)* | 2ᵏ-D & m·2ᵏ-D | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, error & tensor bounds (8 modules) |
+| [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) *(This Repo)* | 2ᵏ-D & m·2ᵏ-D | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, $`k=2\to 3\to 4`$ classification (9 modules) |
 | [`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution) | 1D to 2D ($`\mathbb{R}, \mathbb{C}`$) | Classical poles $`1/0, 0/0, \infty-\infty`$, Sokhotski–Plemelj & UV cutoffs (16 modules) |
 | [`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders) | GPU Compute | Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute primitives (`200,009` inputs, `0 NaN`) |
-| [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry) | 4D $`\mathbb{H}(\mu)`$ | $`\mathbb{T}^2 \subset S^3`$ hinge, zero-trig 3D IK (`3.73×`), $`\mathrm{SL}(2,\mathbb{R})`$ Iwasawa (16 modules) |
-| [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry) | 8D to 16D $`\mathbb{O}, \mathbb{S}`$ | $`S^3\times S^3 \subset S^7`$, `192/240` $`E_8`$ null cone, 6DoF, Moreno 16D (16 modules) |
-| [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) | 2D Temporal | Bidirectional past-future algebraic flows & Hankel masking/amplification (11 modules) |
-| [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) | Quantum $`\mathbb{T}^2 \subset S^3`$ | Born superposition, Englert complementarity, quantum eraser & Bell–CHSH (8 modules) |
+| [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry) | 4D $`\mathbb{H}(\mu)`$ | $`\mathbb{T}^2 \subset S^3`$ hinge, zero-trig 3D IK (`1.31×`) & skinning (`1.33×`), $`\mathrm{SL}(2,\mathbb{R})`$ Iwasawa (16 modules) |
+| [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry) | 8D to 16D $`\mathbb{O}, \mathbb{S}`$ | $`S^3\times S^3 \subset S^7`$, `192/240` $`E_8`$ null cone (`5.24×`), 6DoF (`2.47×`), Moreno 16D (16 modules) |
+| [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) | 2D Temporal | Bidirectional past-future algebraic flows & `2×2`/`3×3` Hankel masking vs. amplification (11 modules) |
+| [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) | Quantum $`\mathbb{C}^n`$ & $`\mathbb{T}^2 \subset S^3`$ | Hilbert Born law, commuting (`≤ 2`) vs. Tsirelson (`≤ 2√2`) & `U(2)` marginals (9 modules) |
 | [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) | Analytic $`\zeta(s)`$ | Critical-line dipolar phase geometry & spectral identities (42 modules) |
 
 ---

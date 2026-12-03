@@ -3,7 +3,7 @@
 [![Lean 4 CI](https://github.com/airoman/dipolar-geometry/actions/workflows/lean_ci.yml/badge.svg)](.github/workflows/lean_ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741433.svg)](https://doi.org/10.5281/zenodo.24741433)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(8_modules,_6,388_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-0-sorry)
+[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(9_modules,_6,390_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-0-sorry)
 
 ### *Foundational Monograph & Computational Kernels: Phase-Modulated 2ᵏ-Dimensional Cayley–Dickson Algebras, Universal Clifford Hinges, and Branchless Regularization of Analytic, Kinematic, and Non-Associative Singularities*
 
@@ -33,8 +33,11 @@
 - **Panel 2 (Right — Resulting 20M-Element Execution Time):** 11-trial `steady_clock` medians on AMD Ryzen 7 7700X (GCC 15.2 `-O3 -march=native`): **`1.02×` (`12.19 ms` vs. `12.49 ms`)** on clean workloads (`0%` null), **`2.03×`** at `10%` unpredictable near-nulls, **`3.82×`** at `25%`, and **`6.30×` faster** (`11.94 ms` flat vs. `75.21 ms`) at `50%` unpredictable near-nulls (`max rel. err = 9.91e-8`, `0 NaN`).
 
 > [!NOTE]
-> **Classical Foundations vs. Formal & Systems Synthesis:**
-> In 1D real analysis, the scalar kernel $`s_\varepsilon(x) = \frac{x}{x^2+\varepsilon^2} = \Re\bigl(\frac{1}{x+i\varepsilon}\bigr) = \frac{d}{dx}\bigl(\frac{1}{2}\ln(x^2+\varepsilon^2)\bigr)`$ is the classical **Cauchy resolvent real part / rank-1 Tikhonov pseudoinverse** ($\lambda = \varepsilon^2$, Tikhonov 1943), and composition-algebra norm laws rest on Brahmagupta, Cockle, Degen, Zorn, Hurwitz, and Cayley–Dickson. The contribution of `dipolar-geometry` is **formalization, inductive synthesis, and branchless systems engineering**: (1) machine-checking the inductive $`2^k`$-D multipolar Cayley–Dickson tower (`0 sorry`, including $`k \ge 4`$ beyond Hurwitz's 16D zero-divisor wall) and universal $`2^{k+1}`$-D Clifford Hinge in Lean 4; (2) proving explicit IEEE-754 $\varepsilon$-selection and composite $`m\cdot 2^k`$-D tensor bounds; and (3) unifying lockstep SIMD/GPU kernels across kinematics (`08`), $`E_8`$ quantization & 6DoF (`09`), and Hilbert/scattering modules (`01`, `03`).
+> **Classical Foundations vs. Variational, Dimensional & Systems Synthesis:**
+> In 1D real analysis, the scalar kernel $`s_\varepsilon(x) = \frac{x}{x^2+\varepsilon^2} = \Re\bigl(\frac{1}{x+i\varepsilon}\bigr) = \frac{d}{dx}\bigl(\frac{1}{2}\ln(x^2+\varepsilon^2)\bigr)`$ is the classical **Cauchy resolvent real part / rank-1 Tikhonov pseudoinverse** ($\lambda = \varepsilon^2$, Tikhonov 1943), and composition-algebra norm laws rest on Brahmagupta, Cockle, Degen, Zorn, Hurwitz, and Cayley–Dickson. The contribution of `dipolar-geometry` is **structural classification, formal verification, and branchless systems engineering**:
+> 1. **Variational Uniqueness & `k = 2 → 3 → 4` Phase-Transition Theorem (`Module 8`):** Proves inside a single inductive `CD k` tower (`0 sorry`) that $`s_\varepsilon(N)`$ is the **unique global minimizer** of $`\mathcal{J}_\varepsilon(N,s) = (Ns-1)^2 + \varepsilon^2 s^2`$ with minimum $`r_\varepsilon(N)`$, and establishes **8D Octonions (`k = 3`)** as the **unique dimension in the $`2^k`$ tower** where non-associativity ($`[e_1,e_2,e_4]\neq 0`$) coexists with universal bilinear dipolar right-cancellation $`(xy)\mathrm{inv}_\varepsilon(y) + r_\varepsilon(N(y))x = x`$—proving a sharp **16D Sedenion Obstruction (`k = 4`)** where bilinear cancellation strictly fails for **every** $`\varepsilon > 0`$ with exact defect norm $`32 / (4 + \varepsilon^2)^2 > 0`$ even though univariate self-inversion survives for all $`k \in \mathbb{N}`$!
+> 2. **Inductive $`2^k`$-D Hinges & IEEE-754 Error Laws (`Modules 1–7`):** Machine-checks $`x\bar{x}=N(x)1`$ and the universal $`2^{k+1}`$-D Clifford Hinge for all $`k \in \mathbb{N}`$, explicit IEEE-754 $\varepsilon$-selection rules, and composite $`m\cdot 2^k`$-D tensor bounds.
+> 3. **Cross-Domain Synthesis (`01`–`09`):** Unifies 240-root $`E_8`$ light-cone stratification (`24 + 192 + 24`), `2×2`/`3×3` Hankel masking vs. amplification (`04`), complex Hilbert commuting (`≤ 2`) vs. Tsirelson (`≤ 2√2`) operator bounds (`03`), and lockstep SIMD/GPU kernels (`08`, `09`).
 
 ---
 
@@ -42,7 +45,7 @@
 
 | Repository | Dimension & Domain | Key Certified Contributions |
 | :--- | :--- | :--- |
-| **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(This Repo)* | **2ᵏ-D & m·2ᵏ-D Tower** | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Clifford Hinge, IEEE-754 error & tensor bounds (`8` Lean 4 modules) + 20M SIMD crossover audit (`1.02×` clean to `6.30×` mixed) |
+| **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(This Repo)* | **2ᵏ-D & m·2ᵏ-D Tower** | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, **variational uniqueness & `k=2→3→4` phase-transition classification** (`9` Lean 4 modules) + 20M SIMD crossover (`1.02×` clean to `6.30×` mixed) |
 | **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** | **1D to 2D Analytic** | Classical poles $`1/0, 0/0, \infty - \infty`$, Sokhotski–Plemelj resolvents & UV cutoffs (`16` Lean 4 modules, DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) |
 | **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** | **GPU Compute & Graphics** | Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute headers & WebGL2 playground (`200,009` edge cases, `0 NaN`) |
 | **[`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry)** | **4D `ℍ(μ)`** | $`\mathbb{T}^2 \subset S^3`$ Clifford Hinge, zero-trig 3D IK (`1.31×` vs. Melax), 4-bone skinning (`1.33×` iso-func.), GLSL/HLSL/WGSL/CUDA (`16` Lean 4 modules, DOI [`10.5281/zenodo.24741396`](https://doi.org/10.5281/zenodo.24741396)) |
@@ -53,7 +56,7 @@
 
 ---
 
-## Formal Verification in Lean 4 (`8` Modules, `autoImplicit = false`, `0 sorry`)
+## Formal Verification in Lean 4 (`9` Modules, `autoImplicit = false`, `0 sorry`)
 
 ```bash
 cd lean_project
@@ -69,11 +72,14 @@ lake build
 | 5 | [`HigherCliffordHinge2PowK.lean`](lean_project/DipolarGeometryFoundations/HigherCliffordHinge2PowK.lean) | Universal `2ᵏ⁺¹`-D Clifford Hinge `N = cos²(ϑ/2) ↔ (N(a)=1/2 ∧ N(b)=1/2) ↔ S^(2^(k+1)-1) ∩ {N_-1 = 0}` |
 | 6 | [`ArbitraryEvenDimTensorIsometry.lean`](lean_project/DipolarGeometryFoundations/ArbitraryEvenDimTensorIsometry.lean) | Composite `D = m · 2ᵏ` tensor bundles (`Fin m → CD k`) and sharp inverse energy bound `N*s_ε(N)² ≤ 1/(2ε)` |
 | 7 | [`CayleyRotorAndNewtonPolishGeneral.lean`](lean_project/DipolarGeometryFoundations/CayleyRotorAndNewtonPolishGeneral.lean) | Zero-trig parametric Cayley unit projection and quadratic Newton–Schulz contraction `|1 - N'| ≤ (1 - N)²` |
-| 8 | [`FoundationalSynthesis.lean`](lean_project/DipolarGeometryFoundations/FoundationalSynthesis.lean) | Master synthesis theorem (`6,388` Lake jobs, `0 sorry`) + compile-time `#guard_msgs` lock on `[propext, Classical.choice, Quot.sound]` |
+| 8 | [`VariationalAndDimensionalPhaseTransition.lean`](lean_project/DipolarGeometryFoundations/VariationalAndDimensionalPhaseTransition.lean) | **Unique variational minimizer `J_ε(N,s) - r_ε(N) = (N²+ε²)(s - s_ε(N))²`, `k=2` associativity, `k=3` octonionic bilinear cancellation, & `k=4` sedenion obstruction (`32/(4+ε²)² > 0`)** |
+| 9 | [`FoundationalSynthesis.lean`](lean_project/DipolarGeometryFoundations/FoundationalSynthesis.lean) | Master synthesis theorem (`6,390` Lake jobs, `0 sorry`) + per-theorem `#guard_msgs` lock on `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
 ## Reproducing Benchmarks & Preprint Verification
+
+Full hardware, compiler, OpenMP threading, and multi-trial reproduction details are documented in [`docs/BENCHMARK_PROTOCOL.md`](docs/BENCHMARK_PROTOCOL.md).
 
 ```bash
 # 1. Run 20,000,000-element C++17 SIMD trade-off benchmark

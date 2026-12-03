@@ -415,7 +415,7 @@ def draw_anim_01(cv: GdiCanvas, f_idx: int, total: int):
 
 
 # ==============================================================================
-# ANIMATION 2: How Stalled SIMD Lanes Drive Execution Time (6.19x Speedup)
+# ANIMATION 2: How Stalled SIMD Lanes Drive Execution Time (6.30x Speedup)
 # ==============================================================================
 def draw_anim_02(cv: GdiCanvas, f_idx: int, total: int):
     cv.clear(BG)
@@ -428,14 +428,14 @@ def draw_anim_02(cv: GdiCanvas, f_idx: int, total: int):
     order = [(i * 3 + (f_idx // 6)) % 8 for i in range(8)]
     null_set = set(order[:n_null_lanes])
 
-    t_guarded = 12.0 + (71.3 - 12.0) * (p_null / 0.50)
-    t_dipolar = 11.6 - 0.1 * (p_null / 0.50)
+    t_guarded = 12.49 + (75.21 - 12.49) * (p_null / 0.50)
+    t_dipolar = 12.19 - 0.25 * (p_null / 0.50)
     speedup = t_guarded / t_dipolar
 
     # Top Title Banner
     cv.rect(12, 8, 948, 38, (14, 24, 50), BORDER, bw=1.2, radius=8)
     cv.text_box(24, 14, 936,
-                "20M-Element C++17 SIMD Benchmark: How Conditional Branch Stalls Drive Latency vs. Lockstep Dipolar (6.19× Faster)",
+                "20M-Element C++17 SIMD Benchmark: How Conditional Branch Stalls Drive Latency vs. Lockstep Dipolar (6.30× Faster)",
                 CYAN, size=12.2, weight=700, align="center")
 
     # LEFT PANEL: 8-Wide AVX2 / GPU Warp Lane Execution
@@ -521,12 +521,12 @@ def draw_anim_02(cv: GdiCanvas, f_idx: int, total: int):
     cur_pct = p_null * 100.0
     if cur_pct > 0.5:
         steps_p = max(2, int(cur_pct * 2))
-        upper = [map_t(cur_pct * i / steps_p, 12.0 + (71.3 - 12.0) * (cur_pct * i / steps_p) / 50.0) for i in range(steps_p + 1)]
-        lower = [map_t(cur_pct * i / steps_p, 11.6 - 0.1 * (cur_pct * i / steps_p) / 50.0) for i in range(steps_p, -1, -1)]
+        upper = [map_t(cur_pct * i / steps_p, 12.49 + (75.21 - 12.49) * (cur_pct * i / steps_p) / 50.0) for i in range(steps_p + 1)]
+        lower = [map_t(cur_pct * i / steps_p, 12.19 - 0.25 * (cur_pct * i / steps_p) / 50.0) for i in range(steps_p, -1, -1)]
         cv.polygon(upper + lower, (52, 20, 34), (80, 30, 46), bw=1)
 
-    pts_g = [map_t(0.5 * i, 12.0 + (71.3 - 12.0) * (0.5 * i / 50.0)) for i in range(101)]
-    pts_d = [map_t(0.5 * i, 11.6 - 0.1 * (0.5 * i / 50.0)) for i in range(101)]
+    pts_g = [map_t(0.5 * i, 12.49 + (75.21 - 12.49) * (0.5 * i / 50.0)) for i in range(101)]
+    pts_d = [map_t(0.5 * i, 12.19 - 0.25 * (0.5 * i / 50.0)) for i in range(101)]
     cv.polyline(pts_g, RED, width=2.8)
     cv.polyline(pts_d, CYAN, width=2.8)
 
@@ -537,17 +537,17 @@ def draw_anim_02(cv: GdiCanvas, f_idx: int, total: int):
     cv.dot(cd[0], cd[1], 5.2, CYAN, WHITE)
 
     # Legend inside top-left of plot
-    cv.text_box(px0 + 10, py0 + 8, px1 - 10, "Red: Guarded `if (|N| < eps)` (12.0 → 71.3 ms)", RED, size=9.2, weight=700)
-    cv.text_box(px0 + 10, py0 + 25, px1 - 10, "Cyan: Branchless `N / (N² + ε²)` (Flat 11.5 ms!)", CYAN, size=9.2, weight=700)
+    cv.text_box(px0 + 10, py0 + 8, px1 - 10, "Red: Guarded `if (|N| < eps)` (12.5 → 75.2 ms)", RED, size=9.2, weight=700)
+    cv.text_box(px0 + 10, py0 + 25, px1 - 10, "Cyan: Branchless `N / (N² + ε²)` (Flat 11.9 ms!)", CYAN, size=9.2, weight=700)
 
     # Bottom summary inside Right Panel
     cv.text_box(516, 376, 936,
-                "Clean (0%): -3.6% Faster via AVX2   |   Mixed (50%): 6.19× Faster (0 Mispredictions)",
+                "Clean (0%): 1.02× Parity via AVX2   |   Mixed (50%): 6.30× Faster (0 Mispredictions)",
                 GREEN, size=9.2, weight=700, align="center")
 
     # Footer
     cv.text_box(16, 415, 944,
-                "Companion Zero-Trig Kernels:  3.73× 3D Inverse Kinematics  ·  2.38× Skeletal Skinning  ·  2.18× Planetary 6DoF  ·  5.10× O(8) E₈ Quantizer",
+                "Companion Zero-Trig Kernels:  1.31× 3D IK  ·  1.33× 4-Bone Skinning (1.91× vs SLERP)  ·  2.47× Compact 6DoF  ·  5.24× E₈ vs Codebook",
                 MUTED, size=9.5, weight=600, align="center")
 
 
