@@ -1,7 +1,8 @@
 {
   "title": "Dipolar Geometry: Phase-Modulated 2^k-Dimensional Cayley-Dickson Algebras, Universal Clifford Hinges, and Branchless Regularization of Analytic, Kinematic, and Non-Associative Singularities",
+  "version": "1.1.0",
   "upload_type": "publication",
-  "description": "Foundational two-paper monograph and computational kernel archive unifying Dipolar Geometry across the 2^k-dimensional multipolar Cayley-Dickson tower CD(k), universal 2^(k+1)-D Clifford Hinges, IEEE-754 truncation error bounds, composite m*2^k tensor bundles, and 20,000,000-element branchless SIMD/GPU benchmarks (8 Lean 4 modules, 6,388 Lake jobs, 0 sorry).",
+  "description": "Foundational three-paper monograph and computational kernel archive unifying Dipolar Geometry across the 2^k-dimensional multipolar Cayley-Dickson tower CD(k), universal 2^(k+1)-D Clifford Hinges, infinite-tower k >= 4 right-cancellation obstruction, 11 AST-emitted analytic HasDerivAt differential-integral certificates (including 3rd-order jerk), IEEE-754 truncation error bounds, and multi-GPU Vulkan 1.4 / SIMD benchmarks (10 Lean 4 modules, 7,178 Lake jobs, 0 sorry).",
   "creators": [
     {
       "name": "Ramírez Tamayo, Mariano Martín",
