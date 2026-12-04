@@ -1,7 +1,7 @@
 # Dipolar Geometry (`dipolar-geometry`)
 
 [![Lean 4 CI](https://github.com/airoman/dipolar-geometry/actions/workflows/lean_ci.yml/badge.svg)](.github/workflows/lean_ci.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741433.svg)](https://doi.org/10.5281/zenodo.24741433)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741432.svg)](https://doi.org/10.5281/zenodo.24741432)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(10_modules,_7,178_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-10-modules-autoimplicit--false-0-sorry)
 

@@ -133,5 +133,5 @@ All benchmarks are reproducible from source (`docs/BENCHMARK_PROTOCOL.md`, `06_d
 12. **Conway, J. H. & Sloane, N. J. A. (1999).** *Sphere Packings, Lattices and Groups* (3rd ed.). Springer.
 13. **Higham, N. J. (2008).** *Functions of Matrices: Theory and Computation*. SIAM.
 14. **de Moura, L. & Ullrich, S. (2021).** "The Lean 4 theorem prover and programming language." *Proc. CADE-28*, LNAI 12699, 625–635.
-15. **Espíndola, E. & Tang, Y. (2024).** "Attitude tracking for rigid bodies using vector and biased gyro measurements." *IEEE Trans. Autom. Control*, 69(5), 3319–3326.
+15. **Espíndola, E. & Tang, Y. (2024).** "Attitude tracking for rigid bodies using vector and biased gyro measurements." *IEEE Trans. Autom. Control*, 69(5), 3254–3261, DOI: `10.1109/TAC.2023.3319460`.
 16. **Espíndola, E. & Tang, Y. (2025).** "Geometric sliding mode control of mechanical systems on Lie groups." *Automatica*, 177, 112346.
