@@ -24,7 +24,7 @@ In this focused study, we present a unified **3D-to-6DoF Dipolar Kinematic Hiera
 
 In geometric computing and robotics, it is essential to separate what unit quaternions solved two centuries ago from the computational bottlenecks that still degrade modern SIMD/SIMT engines:
 
-- **What Hamilton's Quaternions Already Solve (`1844`):** Euler angles $(\phi, \theta, \psi)$ lose one rotational degree of freedom at $\theta = \pm 90^\circ$ (gimbal lock) because $\mathrm{SO}(3)$ admits no singularity-free global 3-parameter chart. Representing 3D rotations via the double cover $S^3 \to \mathrm{SO}(3)$, $v \mapsto q v \bar{q}$, eliminates topological gimbal lock completely.
+- **What Hamilton's Quaternions Already Solve (`1844`):** Euler angles $(\phi, \theta, \psi)$ lose one rotational degree of freedom at $\theta = \pm 90^\circ$ (gimbal lock) because $\mathrm{SO}(3)$ admits no singularity-free global 3-parameter chart. Representing 3D rotations via the double cover $S^3 \to \mathrm{SO}(3)$, $v \mapsto q v \bar{q}$, eliminates topological gimbal lock completely and underpins modern geometric attitude tracking on $S^3$ and Lie groups [15, 16].
 - **What Remains Broken in Standard Quaternion & Dual-Quaternion Pipelines:**
   1. **Antipodal `180°` IK & `SLERP` Singularities:** Standard vector-to-vector alignment $q \propto (1 + u \cdot v,\; u \times v)$ collapses identically to $(0, \mathbf{0})$ at $u = -v$ ($180^\circ$), forcing `if (dot < -0.9999f)` branches that stall 32-wide GPU warps, while `SLERP` divides by $\sin\Omega \to 0$ and saturates GPU Special Function Units (`acos`, `sin`, `inversesqrt`).
   2. **Normalization `sqrt` Overhead & Skinning Volume Collapse:** Multi-bone Linear Blend Skinning (LBS) collapses forearm cross-sections to zero at $180^\circ$ twist ("candy-wrapper" artifact), whereas Dual-Quaternion Skinning (DQS) [9] and guarded `NLERP` require per-vertex `1/\sqrt{N}` calls and hemisphere sign branches.
@@ -133,3 +133,5 @@ All benchmarks are reproducible from source (`docs/BENCHMARK_PROTOCOL.md`, `06_d
 12. **Conway, J. H. & Sloane, N. J. A. (1999).** *Sphere Packings, Lattices and Groups* (3rd ed.). Springer.
 13. **Higham, N. J. (2008).** *Functions of Matrices: Theory and Computation*. SIAM.
 14. **de Moura, L. & Ullrich, S. (2021).** "The Lean 4 theorem prover and programming language." *Proc. CADE-28*, LNAI 12699, 625–635.
+15. **Espíndola, E. & Tang, Y. (2024).** "Attitude tracking for rigid bodies using vector and biased gyro measurements." *IEEE Trans. Autom. Control*, 69(5), 3319–3326.
+16. **Espíndola, E. & Tang, Y. (2025).** "Geometric sliding mode control of mechanical systems on Lie groups." *Automatica*, 177, 112346.

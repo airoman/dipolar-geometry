@@ -45,7 +45,7 @@ We present a unified \textbf{3D-to-6DoF Dipolar Kinematic Hierarchy} whose \emph
 \noindent\textbf{Keywords:} Inverse kinematics, skeletal skinning, dual quaternions, coquaternions, octonions, Clifford torus, branchless GPU shaders, Lean~4 formal verification.
 
 \section{Introduction: Classical Quaternion Facts vs.\ Open Pipeline Bottlenecks}
-Hamilton's unit quaternions $\HH \cong S^3$~\cite{hamilton1844} already eliminate topological Euler $\pm 90^\circ$ gimbal lock via the double cover $v \mapsto q v \bar{q}$. Nevertheless, production 3D engines, articulated robotics controllers~\cite{selig2005,aristidou2011}, and orbital simulators still encounter three computational failure modes:
+Hamilton's unit quaternions $\HH \cong S^3$~\cite{hamilton1844} already eliminate topological Euler $\pm 90^\circ$ gimbal lock via the double cover $v \mapsto q v \bar{q}$, underpinning contemporary singularity-free attitude tracking on $S^3$ and geometric control on Lie groups~\cite{espindola2024tac,espindola2025auto}. Nevertheless, production 3D engines, articulated robotics controllers~\cite{selig2005,aristidou2011}, and orbital simulators still encounter three computational failure modes:
 \begin{enumerate}
   \item \textbf{Antipodal $180^\circ$ IK \& \texttt{SLERP} Poles:} Standard half-vector alignment $q \propto (1 + u\cdot v,\; u\times v)$ vanishes at $u = -v$ ($180^\circ$), requiring \texttt{if}-branches that serialize 32-lane GPU warps, while \texttt{SLERP}~\cite{shoemake1985} divides by $\sin\Omega \to 0$ and stalls GPU Special Function Units (\texttt{acos}, \texttt{sin}, \texttt{inversesqrt}).
   \item \textbf{Normalization \texttt{sqrt} Cost \& Skinning Collapse:} Linear Blend Skinning collapses cross-sections at $180^\circ$ twist, while Dual-Quaternion Skinning~\cite{kavan2008} and guarded \texttt{NLERP} require per-vertex $1/\sqrt{N}$ calls and hemisphere sign branches.
@@ -135,6 +135,8 @@ GPU \texttt{[4]}: 8D $E_8$ Quant.$^\ast$ & 240-Root Shell ($1$ pass/vec) & $16.1
 \bibitem{aristidou2011} A.~Aristidou and J.~Lasenby, ``FABRIK: A fast, iterative solver for the inverse kinematics problem,'' \emph{Graph.\ Models}, vol.~73, no.~5, pp.~243--260, 2011.
 \bibitem{conway1999} J.~H.~Conway and N.~J.~A.~Sloane, \emph{Sphere Packings, Lattices and Groups}, 3rd~ed. Springer, 1999.
 \bibitem{higham2008} N.~J.~Higham, \emph{Functions of Matrices: Theory and Computation}. SIAM, 2008.
+\bibitem{espindola2024tac} E.~Esp\'indola and Y.~Tang, ``Attitude tracking for rigid bodies using vector and biased gyro measurements,'' \emph{IEEE Trans.\ Autom.\ Control}, vol.~69, no.~5, pp.~3319--3326, 2024.
+\bibitem{espindola2025auto} E.~Esp\'indola and Y.~Tang, ``Geometric sliding mode control of mechanical systems on Lie groups,'' \emph{Automatica}, vol.~177, art.~112346, 2025.
 \bibitem{moura2021} L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI 12699, pp.~625--635, 2021.
 \end{thebibliography}
 
