@@ -3,7 +3,7 @@
 [![Lean 4 CI](https://github.com/airoman/dipolar-geometry/actions/workflows/lean_ci.yml/badge.svg)](.github/workflows/lean_ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741433.svg)](https://doi.org/10.5281/zenodo.24741433)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(10_modules,_6,610_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-10-modules-autoimplicit--false-0-sorry)
+[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(10_modules,_7,178_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-10-modules-autoimplicit--false-0-sorry)
 
 ### *Foundational Monograph, Zero-Trig 3D/6DoF Kinematics & GPU/SIMD Kernels: Phase-Modulated 2ᵏ-Dimensional Cayley–Dickson Algebras, Universal Clifford Hinges, and Branchless Regularization of Analytic, Kinematic, and Non-Associative Singularities*
 
