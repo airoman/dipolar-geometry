@@ -116,6 +116,97 @@ def emit_certificates():
         "proof": ["ring"],
     })
 
+    # 6. Symbolic 2nd-Derivative (Curvature / Hessian) of Dipolar Inverse:
+    #    d²/dx² [x / (x² + eps²)] = 2*x*(x² - 3*eps²) / (x² + eps²)³
+    d2_raw_quot = d_raw_quot.diff("x")
+    expected_d2_inv = (Const(2) * x * (x ** 2 - Const(3) * (eps ** 2))) / ((x ** 2 + eps ** 2) ** 3)
+    ok, err = verify_identity_numerically(d2_raw_quot, expected_d2_inv, ["x", "eps"])
+    assert ok, f"Failed T6: {err}"
+    certs.append({
+        "name": "auto_dipolarInv_second_derivative_curvature",
+        "doc": "Symbolic 2nd derivative (curvature) d^2/dx^2 [x/(x^2+eps^2)] = 2x(x^2 - 3 eps^2)/(x^2+eps^2)^3.",
+        "binders": "{x eps : ℝ} (heps : 0 < eps)",
+        "stmt": f"{d2_raw_quot.to_lean()} = {expected_d2_inv.to_lean()}",
+        "proof": [
+            "have hden : x ^ 2 + eps ^ 2 ≠ 0 := by positivity",
+            "field_simp [hden]",
+            "ring",
+        ],
+    })
+
+    # 7. Symbolic 3rd-Derivative (Jerk Bifurcation Quartic):
+    #    d³/dx³ [x / (x² + eps²)] = -6*(x⁴ - 6*x²*eps² + eps⁴) / (x² + eps²)⁴
+    d3_raw_quot = expected_d2_inv.diff("x")
+    expected_d3_inv = (-(Const(6) * (x ** 4 - Const(6) * (x ** 2) * (eps ** 2) + (eps ** 4)))) / ((x ** 2 + eps ** 2) ** 4)
+    ok, err = verify_identity_numerically(d3_raw_quot, expected_d3_inv, ["x", "eps"])
+    assert ok, f"Failed T7: {err}"
+    certs.append({
+        "name": "auto_dipolarInv_third_derivative_jerk",
+        "doc": "Symbolic 3rd derivative (jerk quartic) d^3/dx^3 [x/(x^2+eps^2)] = -6(x^4 - 6 x^2 eps^2 + eps^4)/(x^2+eps^2)^4.",
+        "binders": "{x eps : ℝ} (heps : 0 < eps)",
+        "stmt": f"{d3_raw_quot.to_lean()} = {expected_d3_inv.to_lean()}",
+        "proof": [
+            "have hden : x ^ 2 + eps ^ 2 ≠ 0 := by positivity",
+            "field_simp [hden]",
+            "ring",
+        ],
+    })
+
+    # 8. Analytic HasDerivAt for the 2nd Derivative (Curvature) of x / (x^2 + eps^2)
+    certs.append({
+        "name": "auto_hasDerivAt_dipolarInv_curvature",
+        "doc": "Analytic HasDerivAt of the dipolar slope (eps^2 - t^2)/(t^2 + eps^2)^2 yielding exact curvature.",
+        "binders": "{eps : ℝ} (heps : 0 < eps) (x : ℝ)",
+        "stmt": "HasDerivAt (fun t : ℝ => (eps ^ 2 - t ^ 2) / (t ^ 2 + eps ^ 2) ^ 2) ((2 * x * (x ^ 2 - 3 * eps ^ 2)) / (x ^ 2 + eps ^ 2) ^ 3) x",
+        "proof": [
+            "have hden : x ^ 2 + eps ^ 2 ≠ 0 := by positivity",
+            "have hden2 : (x ^ 2 + eps ^ 2) ^ 2 ≠ 0 := pow_ne_zero 2 hden",
+            "have hnum0 := (hasDerivAt_const x (eps ^ 2)).sub (hasDerivAt_pow 2 x)",
+            "have hnum : HasDerivAt (fun t : ℝ => eps ^ 2 - t ^ 2) (-(2 * x)) x := by",
+            "  convert hnum0 using 1; ring",
+            "have hbase : HasDerivAt (fun t : ℝ => t ^ 2 + eps ^ 2) (2 * x) x := by",
+            "  simpa using (hasDerivAt_pow 2 x).add_const (eps ^ 2)",
+            "have hsq0 := hbase.mul hbase",
+            "have hsq : HasDerivAt (fun t : ℝ => (t ^ 2 + eps ^ 2) ^ 2) ((2 * x) * (x ^ 2 + eps ^ 2) + (x ^ 2 + eps ^ 2) * (2 * x)) x := by",
+            "  convert hsq0 using 1; ext t; simp [pow_two]",
+            "have hq := hnum.div hsq hden2",
+            "convert hq using 1",
+            "field_simp [hden]",
+            "ring",
+        ],
+    })
+
+    # 9. Exact Definite Lebesgue Interval Integrals (FTC-2):
+    #    (a) ∫_{a..b} t / (t² + eps²) dt = (ln(b² + eps²) - ln(a² + eps²)) / 2
+    #    (b) ∫_{-R..R} t / (t² + eps²) dt = 0 (Global Principal-Value Neutrality across x = 0!)
+    #    (c) ∫_{a..b} eps / (t² + eps²) dt = arctan(b / eps) - arctan(a / eps) (Exact Wigner Phase Integral)
+    certs.append({
+        "name": "auto_intervalIntegral_dipolar_potential_and_wigner_phase",
+        "doc": "Exact Lebesgue interval integrals of the Dipolar Inverse (log-potential + symmetric zero-cancellation) and Poisson Kernel (Wigner arctan phase).",
+        "binders": "{eps : ℝ} (heps : 0 < eps) (a b R : ℝ)",
+        "stmt": "(∫ t : ℝ in a..b, t / (t ^ 2 + eps ^ 2)) = (Real.log (b ^ 2 + eps ^ 2) - Real.log (a ^ 2 + eps ^ 2)) / 2 ∧ (∫ t : ℝ in (-R)..R, t / (t ^ 2 + eps ^ 2)) = 0 ∧ (∫ t : ℝ in a..b, eps / (t ^ 2 + eps ^ 2)) = Real.arctan (b / eps) - Real.arctan (a / eps)",
+        "proof": [
+            "have heps0 : eps ≠ 0 := ne_of_gt heps",
+            "have h1 : (∫ t : ℝ in a..b, t / (t ^ 2 + eps ^ 2)) = (Real.log (b ^ 2 + eps ^ 2) - Real.log (a ^ 2 + eps ^ 2)) / 2 := by",
+            "  have hcongr : ∀ t : ℝ, t / (t ^ 2 + eps ^ 2) = t / (eps ^ 2 + t ^ 2) := fun t => by ring",
+            "  simp_rw [hcongr]",
+            "  rw [integral_id_div_sq_add_sq heps0]",
+            "  ring_nf",
+            "refine ⟨h1, ?_, ?_⟩",
+            "· have hsym : (∫ t : ℝ in (-R)..R, t / (t ^ 2 + eps ^ 2)) = (Real.log (R ^ 2 + eps ^ 2) - Real.log ((-R) ^ 2 + eps ^ 2)) / 2 := by",
+            "    have hcongr : ∀ t : ℝ, t / (t ^ 2 + eps ^ 2) = t / (eps ^ 2 + t ^ 2) := fun t => by ring",
+            "    simp_rw [hcongr]",
+            "    rw [integral_id_div_sq_add_sq heps0]",
+            "    ring_nf",
+            "  rw [hsym]",
+            "  have hsq : (-R) ^ 2 = R ^ 2 := by ring",
+            "  rw [hsq, sub_self, zero_div]",
+            "· have hcongr2 : ∀ t : ℝ, eps / (t ^ 2 + eps ^ 2) = eps / (eps ^ 2 + t ^ 2) := fun t => by ring",
+            "  simp_rw [hcongr2]",
+            "  exact integral_div_sq_add_sq",
+        ],
+    })
+
     return certs
 
 
@@ -130,7 +221,10 @@ def main():
     emit_lean_file(
         certs,
         out_path,
-        extra_imports=["Mathlib.Analysis.SpecialFunctions.Log.Deriv"],
+        extra_imports=[
+            "Mathlib.Analysis.SpecialFunctions.Log.Deriv",
+            "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+        ],
     )
     print(f"=== Dipolar Symbolic Engine: Emitted {len(certs)} Lean 4 Certificates ===")
     for i, th in enumerate(certs, 1):

@@ -144,7 +144,7 @@ In `VariationalAndDimensionalPhaseTransition.lean`, we prove two unifying struct
 | 6 | `ArbitraryEvenDimTensorIsometry.lean` | `dipolarTensor_tikhonov_partition`, `dipolarTensorInv_normSq_le` ($`D = m \cdot 2^k`$) |
 | 7 | `CayleyRotorAndNewtonPolishGeneral.lean` | `parametric_cayley_unit_norm`, `newtonPolish_quadratic_contraction` |
 | 8 | `VariationalAndDimensionalPhaseTransition.lean` | Unique variational minimizer $`\mathcal{J}_\varepsilon`$, $`k=3`$ bilinear cancellation & all-$`k\ge 4`$ infinite-tower obstruction |
-| 9 | `SymbolicEmittedCertificates.lean` | AST-emitted Tikhonov identities & `HasDerivAt` log-potential potential law |
+| 9 | `SymbolicEmittedCertificates.lean` | **10 AST-emitted differential & Lebesgue integral certificates**: `HasDerivAt` slope & 2nd-order curvature, 3rd-order jerk quartic, & exact FTC-2 interval integrals |
 | 10 | `FoundationalSynthesis.lean` | `dipolar_geometry_foundational_synthesis` + per-theorem `#guard_msgs` axiom lock |
 
 | Core Geometric, Kinematic & GPU Repository | Dimension & Scope | Key Certified & Measured Contributions |
@@ -155,7 +155,7 @@ In `VariationalAndDimensionalPhaseTransition.lean`, we prove two unifying struct
 | [`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders) | GPU Compute | Branchless GLSL / HLSL / WGSL / CUDA / Unity headers (`0 NaN`) & `RTX 5060 Ti` Vulkan `1.4` compute benchmark |
 | [`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution) | 1D to 2D ($`\mathbb{R}, \mathbb{C}`$) | Classical poles $`1/0, 0/0, \infty-\infty`$, Cauchy–Riemann harmonicity & UV cutoffs (16 modules) |
 
-*(Standalone pure-mathematics formalization appendices on $`\mathbb{T}^2 \subset S^3`$, independent of the kinematic/GPU track: [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) [11 modules], [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) [42 modules], and [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) [9 Hilbert-space modules].)*
+*(Standalone pure-mathematics formalization appendices on $`\mathbb{T}^2 \subset S^3`$, independent of the kinematic/GPU track: [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) [12 modules], [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) [42 modules], and [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) [9 Hilbert-space modules].)*
 
 ---
 
