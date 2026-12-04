@@ -234,7 +234,7 @@ For every $\varepsilon > 0$:
 \end{theorem}
 
 \section{Lean~4 Formal Verification \& Companion Repositories}\label{sec:appendices}
-All 9 modules in \texttt{lean\_project/DipolarGeometryFoundations/} (Table~\ref{tab:lean_modules}) compile under Lean~4 \texttt{v4.36.0} with \texttt{autoImplicit = false}, zero \texttt{sorry}, and per-theorem \texttt{\#guard\_msgs in \#print axioms} checks in \texttt{FoundationalSynthesis.lean}.
+All 10 modules in \texttt{lean\_project/DipolarGeometryFoundations/} (Table~\ref{tab:lean_modules}) compile under Lean~4 \texttt{v4.36.0} with \texttt{autoImplicit = false}, zero \texttt{sorry}, and per-theorem \texttt{\#guard\_msgs in \#print axioms} checks in \texttt{FoundationalSynthesis.lean}.
 
 \paragraph{Scope of Machine Verification (What Lean~4 Formalizes and What It Does Not).}
 Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers $\R$, Lean~4 certifies with 100\% mathematical certainty every algebraic identity, variational uniqueness proof, $k=2\to 3\to 4$ phase-transition classification, inductive $2^k$-dimensional norm law $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$, Tikhonov--Dipolar partition of unity, global amplitude bound $|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}$, exact forward/relative truncation inequality ($|1 - N s_\varepsilon(N)| \le \varepsilon^2 / N^2$), universal $2^{k+1}$-dimensional Clifford Hinge equivalence, and Newton--Schulz contraction theorem in this paper, relying strictly on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero unproved assumptions. Conversely, Lean~4 does \emph{not} model physical silicon microarchitecture---such as GPU warp schedulers, CPU branch-predictor pipelines, cache hierarchies, or wall-clock millisecond speedups---nor transistor-level IEEE-754 subnormal rounding circuits; instead, Lean~4 proves the exact analytical error bounds that govern IEEE-754 $\varepsilon$-selection (Table~\ref{tab:ieee_eps}), while hardware throughput gains ($6.30\times$ mixed branchless inversion, $1.31\times$ 3D IK, $1.33\times$ 4-bone skinning, $2.47\times$ 6DoF, $5.24\times$ $E_8$ vs.\ LUT) are validated empirically in our companion C++17 and GPU shader benchmarks. Table~\ref{tab:appendices} indexes the complete suite of sibling Lean~4 repositories that extend this foundation across specialized domains.
@@ -242,7 +242,7 @@ Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers 
 \begin{table}[t]
 \centering
 \small
-\caption{Summary of the 9 Machine-Verified Lean~4 Modules in \texttt{dipolar-geometry} (\texttt{0 sorry}).}
+\caption{Summary of the 10 Machine-Verified Lean~4 Modules in \texttt{dipolar-geometry} (\texttt{0 sorry}).}
 \label{tab:lean_modules}
 \begin{tabular}{@{}clp{8.2cm}@{}}
 \toprule
@@ -256,7 +256,8 @@ Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers 
 6 & \texttt{ArbitraryEvenDimTensorIsometry} & \texttt{dipolarTensor\_tikhonov\_partition}, \texttt{dipolarTensorInv\_normSq\_le} ($D = m\cdot 2^k$)\\
 7 & \texttt{CayleyRotorAndNewtonPolishGeneral} & \texttt{parametric\_cayley\_unit\_norm}, \texttt{newtonPolish\_quadratic\_contraction}\\
 8 & \texttt{VariationalAndDimensionalPhaseTransition} & Unique variational minimizer $\mathcal{J}_\varepsilon$, $k=3$ bilinear cancellation \& $k=4$ obstruction\\
-9 & \texttt{FoundationalSynthesis} & \texttt{dipolar\_geometry\_foundational\_synthesis} + per-theorem \texttt{\#guard\_msgs} axiom lock\\
+9 & \texttt{SymbolicEmittedCertificates} & AST-emitted Tikhonov identities \& \texttt{HasDerivAt} log-potential law\\
+10 & \texttt{FoundationalSynthesis} & \texttt{dipolar\_geometry\_foundational\_synthesis} + per-theorem \texttt{\#guard\_msgs} axiom lock\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -270,7 +271,7 @@ Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers 
 \toprule
 \textbf{Companion Repository} & \textbf{Dimension \& Scope} & \textbf{Key Certified Contributions}\\
 \midrule
-\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, $k=2\to 3\to 4$ classification (9 modules)\\
+\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, $k=2\to 3\to 4$ classification (10 modules)\\
 \texttt{dipolar-singularity-resolution} & $1\mathrm{D}$--$2\mathrm{D}$ ($\R, \C$) & Classical poles $1/0, 0/0, \infty-\infty$, Sokhotski--Plemelj \& UV (16 modules)\\
 \texttt{dipolar-gpu-shaders} & GPU Compute / 3D & Branchless GLSL, HLSL, WGSL, CUDA \& Unity PBR/ML kernels\\
 \texttt{dipolar-coquaternion-geometry} & $4\mathrm{D}$ $\HH(\mu)$ & $\mathbb{T}^2 \subset S^3$ hinge, zero-trig 3D IK ($1.31\times$) \& skinning ($1.33\times$) (16 modules)\\

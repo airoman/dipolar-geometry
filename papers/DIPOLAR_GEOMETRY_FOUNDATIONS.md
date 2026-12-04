@@ -3,7 +3,7 @@
 **Author:** Mariano Martín Ramírez Tamayo  
 **Affiliation:** Independent Researcher · **ORCID:** [0009-0005-6194-1845](https://orcid.org/0009-0005-6194-1845)  
 **Date:** December 2026 · **MSC 2020:** 17A20, 15A66, 65G50, 53C22, 68V20  
-**Formal Archive (Lean 4):** [`https://github.com/airoman/dipolar-geometry`](https://github.com/airoman/dipolar-geometry) (`v4.36.0` + Mathlib4, `8` modules, `autoImplicit = false`, `0 sorry`, `#guard_msgs` axiom lock)
+**Formal Archive (Lean 4):** [`https://github.com/airoman/dipolar-geometry`](https://github.com/airoman/dipolar-geometry) (`v4.36.0` + Mathlib4, `10` modules, `autoImplicit = false`, `0 sorry`, `#guard_msgs` axiom lock)
 
 ---
 
@@ -11,7 +11,7 @@
 
 Classical division singularities—ranging from scalar poles $`1/0`$ and indeterminate quotients $`0/0`$ in $`\mathbb{R}`$, to hyperbolic light-cone blow-ups $`N_{-1}(q) = 0`$ in split-coquaternions $`\widetilde{\mathbb{H}}`$, $`180^\circ`$ antipodal degeneracies in 3D inverse kinematics, 7-dimensional null cones in split-octonions $`\widetilde{\mathbb{O}}`$, and Euclidean zero divisors in 16-dimensional sedenions $`\mathbb{S}`$ —arise whenever a real quadratic form $`N(x)`$ vanishes while algebraic inversion demands $`\bar{x}/N(x)`$.
 
-In this foundational monograph, we construct and formally verify **Dipolar Geometry** in **Lean 4** (Mathlib4 `v4.36.0`, 8 foundational modules, `autoImplicit = false`, zero `sorry`, compile-time locked to standard axioms `[propext, Classical.choice, Quot.sound]`) across arbitrary $`2^k`$ - dimensional multipolar Cayley–Dickson algebras $`\mathrm{CD}(\boldsymbol{\mu}, k)`$ and composite $`m \cdot 2^k`$ - dimensional tensor bundles. We establish five principal results:
+In this foundational monograph, we construct and formally verify **Dipolar Geometry** in **Lean 4** (Mathlib4 `v4.36.0`, 10 foundational modules, `autoImplicit = false`, zero `sorry`, compile-time locked to standard axioms `[propext, Classical.choice, Quot.sound]`) across arbitrary $`2^k`$ - dimensional multipolar Cayley–Dickson algebras $`\mathrm{CD}(\boldsymbol{\mu}, k)`$ and composite $`m \cdot 2^k`$ - dimensional tensor bundles. We establish five principal results:
 
 1. **Exact Error Analysis & IEEE-754 Rule (`Modules 1–2`):** For the universal **Dipolar Regularization Operator** $`s_\varepsilon(N) = \frac{N}{N^2+\varepsilon^2}`$, we prove sharp global boundedness $`|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}`$, cubic far-field error decay $`|\frac{1}{N} - s_\varepsilon(N)| \le \frac{\varepsilon^2}{|N|^3}`$, and the exact machine-precision selection law $`\varepsilon^2 \le u_{\mathrm{mach}} N_{\min}^2 \implies |1 - N s_\varepsilon(N)| \le u_{\mathrm{mach}}`$.
 2. **Unified Resolution of Scalar Indeterminacies (`Module 3`):** Branchless resolution of $`1/0`$, $`0/0`$ via $`\mathrm{quot}_\varepsilon(A,B) = \frac{AB}{B^2+\varepsilon^2}`$, and symmetric $`\infty - \infty`$ dipoles via exact odd Cauchy symmetry $`s_\varepsilon(R) + s_\varepsilon(-R) = 0`$.
@@ -144,11 +144,12 @@ In `VariationalAndDimensionalPhaseTransition.lean`, we prove two unifying struct
 | 6 | `ArbitraryEvenDimTensorIsometry.lean` | `dipolarTensor_tikhonov_partition`, `dipolarTensorInv_normSq_le` ($`D = m \cdot 2^k`$) |
 | 7 | `CayleyRotorAndNewtonPolishGeneral.lean` | `parametric_cayley_unit_norm`, `newtonPolish_quadratic_contraction` |
 | 8 | `VariationalAndDimensionalPhaseTransition.lean` | Unique variational minimizer $`\mathcal{J}_\varepsilon`$, $`k=3`$ bilinear cancellation & $`k=4`$ obstruction |
-| 9 | `FoundationalSynthesis.lean` | `dipolar_geometry_foundational_synthesis` + per-theorem `#guard_msgs` axiom lock |
+| 9 | `SymbolicEmittedCertificates.lean` | AST-emitted Tikhonov identities & `HasDerivAt` log-potential potential law |
+| 10 | `FoundationalSynthesis.lean` | `dipolar_geometry_foundational_synthesis` + per-theorem `#guard_msgs` axiom lock |
 
 | Companion Repository | Dimension & Scope | Key Certified Contributions |
 | :--- | :--- | :--- |
-| [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) *(This Repo)* | 2ᵏ-D & m·2ᵏ-D | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, $`k=2\to 3\to 4`$ classification (9 modules) |
+| [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) *(This Repo)* | 2ᵏ-D & m·2ᵏ-D | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, $`k=2\to 3\to 4`$ classification (10 modules) |
 | [`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution) | 1D to 2D ($`\mathbb{R}, \mathbb{C}`$) | Classical poles $`1/0, 0/0, \infty-\infty`$, Sokhotski–Plemelj & UV cutoffs (16 modules) |
 | [`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders) | GPU Compute | Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute primitives (`200,009` inputs, `0 NaN`) |
 | [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry) | 4D $`\mathbb{H}(\mu)`$ | $`\mathbb{T}^2 \subset S^3`$ hinge, zero-trig 3D IK (`1.31×`) & skinning (`1.33×`), $`\mathrm{SL}(2,\mathbb{R})`$ Iwasawa (16 modules) |

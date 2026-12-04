@@ -83,6 +83,46 @@ theorem dipolar_geometry_foundational_synthesis :
            fun μ x y => cd3_moufang_right_dipolar_cancellation μ ε hε x y,
            (cd4_sedenion_right_cancellation_obstruction ε hε).1⟩
 
+/-- info: 'DipolarGeometryFoundations.dipolarScale_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms dipolarScale_abs_le
+
+/--
+info: 'DipolarGeometryFoundations.dipolar_forward_error_abs_le_cubic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms dipolar_forward_error_abs_le_cubic
+
+/-- info: 'DipolarGeometryFoundations.dipolarQuotient_tikhonov_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms dipolarQuotient_tikhonov_balance
+
+/-- info: 'DipolarGeometryFoundations.CD.dipolarCD_tikhonov_unity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms CD.dipolarCD_tikhonov_unity
+
+/--
+info: 'DipolarGeometryFoundations.universal_2powk_clifford_hinge_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms universal_2powk_clifford_hinge_iff
+
+/-- info: 'DipolarGeometryFoundations.dipolarTensorInv_normSq_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms dipolarTensorInv_normSq_le
+
+/--
+info: 'DipolarGeometryFoundations.newtonPolish_quadratic_contraction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms newtonPolish_quadratic_contraction
+
 /--
 info: 'DipolarGeometryFoundations.dipolarScale_unique_variational_minimizer' depends on axioms: [propext,
  Classical.choice,

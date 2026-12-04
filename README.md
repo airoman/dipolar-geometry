@@ -3,7 +3,7 @@
 [![Lean 4 CI](https://github.com/airoman/dipolar-geometry/actions/workflows/lean_ci.yml/badge.svg)](.github/workflows/lean_ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741433.svg)](https://doi.org/10.5281/zenodo.24741433)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(9_modules,_6,390_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-0-sorry)
+[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(10_modules,_6,392_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-0-sorry)
 
 ### *Foundational Monograph & Computational Kernels: Phase-Modulated 2ᵏ-Dimensional Cayley–Dickson Algebras, Universal Clifford Hinges, and Branchless Regularization of Analytic, Kinematic, and Non-Associative Singularities*
 
@@ -56,7 +56,7 @@
 
 ---
 
-## Formal Verification in Lean 4 (`9` Modules, `autoImplicit = false`, `0 sorry`)
+## Formal Verification in Lean 4 (`10` Modules, `autoImplicit = false`, `0 sorry`)
 
 ```bash
 cd lean_project
@@ -73,7 +73,8 @@ lake build
 | 6 | [`ArbitraryEvenDimTensorIsometry.lean`](lean_project/DipolarGeometryFoundations/ArbitraryEvenDimTensorIsometry.lean) | Composite `D = m · 2ᵏ` tensor bundles (`Fin m → CD k`) and sharp inverse energy bound `N*s_ε(N)² ≤ 1/(2ε)` |
 | 7 | [`CayleyRotorAndNewtonPolishGeneral.lean`](lean_project/DipolarGeometryFoundations/CayleyRotorAndNewtonPolishGeneral.lean) | Zero-trig parametric Cayley unit projection and quadratic Newton–Schulz contraction `|1 - N'| ≤ (1 - N)²` |
 | 8 | [`VariationalAndDimensionalPhaseTransition.lean`](lean_project/DipolarGeometryFoundations/VariationalAndDimensionalPhaseTransition.lean) | **Unique variational minimizer `J_ε(N,s) - r_ε(N) = (N²+ε²)(s - s_ε(N))²`, `k=2` associativity, `k=3` octonionic bilinear cancellation, & `k=4` sedenion obstruction (`32/(4+ε²)² > 0`)** |
-| 9 | [`FoundationalSynthesis.lean`](lean_project/DipolarGeometryFoundations/FoundationalSynthesis.lean) | Master synthesis theorem (`6,390` Lake jobs, `0 sorry`) + per-theorem `#guard_msgs` lock on `[propext, Classical.choice, Quot.sound]` |
+| 9 | [`SymbolicEmittedCertificates.lean`](lean_project/DipolarGeometryFoundations/SymbolicEmittedCertificates.lean) | Template-emitted symbolic & `HasDerivAt` calculus certificates generated via [`tools/symbolic_certificate_emitter/`](tools/symbolic_certificate_emitter/) |
+| 10 | [`FoundationalSynthesis.lean`](lean_project/DipolarGeometryFoundations/FoundationalSynthesis.lean) | Master synthesis theorem (`0 sorry`) + per-module `#guard_msgs` lock on `[propext, Classical.choice, Quot.sound]` |
 
 ---
 
