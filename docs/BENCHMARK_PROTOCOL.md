@@ -93,19 +93,19 @@ This protocol documents the reference hardware, compiler toolchain, threading co
   ./bench_vulkan_gpu benchmarks/dipolar_vulkan_bench.spv --lock-clocks --all-devices --export-csv benchmarks/results/vulkan_25trials_multi_gpu.csv --export-json benchmarks/results/vulkan_summary_multi_gpu.json
   python3 scripts/verify_vulkan_csv_results.py
   ```
-- **Reference Interleaved Results — Discrete GPU (`NVIDIA GeForce RTX 5060 Ti`, `Vulkan 1.4.341`, `16,777,216` threads = `256 MB` SSBO, `25` Paired Trials):**
-  - `[1A] Light-Cone Inv vs. Predicated Simple if (1.074G ops)`: `0%` null `1.809 ms` vs. **`1.603 ms`** (**`1.13×` `[P25–P75: 1.13–1.13×]`, `IQR 0.00`, `MinRatio 1.13×`**); `25%` null `1.809 ms` vs. **`1.609 ms`** (**`1.13×` `[1.12–1.13×]`, `IQR 0.01`, `MinRatio 1.13×`**); `50%` null `2.716 ms` vs. **`2.717 ms`** (**`1.00×` `[0.95–1.05×]`, `MinRatio 1.00×`** — full `0–50%` range **`1.00×–1.13×`**).
+- **Reference Interleaved Results — Discrete dGPU (`NVIDIA GeForce RTX 5060 Ti`, `Vulkan 1.4.341`, `16,777,216` threads = `256 MB` SSBO × `64` steps = `1.074G` ops, `25` Paired Trials):**
+  - `[1A] Light-Cone Inv vs. Predicated Simple if (1.074G ops)`: `0%` null `1.814 ms` vs. **`1.609 ms`** (**`1.13×` `[P25–P75: 1.12–1.13×]`, `IQR 0.01`, `MinRatio 1.13×`**); `25%` null `1.816 ms` vs. **`1.617 ms`** (**`1.12×` `[1.11–1.13×]`, `IQR 0.02`, `MinRatio 1.13×`**); `50%` null `2.708 ms` vs. **`2.711 ms`** (**`1.00×` `[0.94–1.12×]`, `MinRatio 1.12×`** — full `0–50%` range **`1.00×–1.13×`**).
   - `[1B] Light-Cone Inv vs. Multi-Regime SFU Guard (1.074G ops)`:
-    - `0%` clean: `2.940 ms` vs. **`1.607 ms`** → **`1.83×` `[1.83–1.83×]`, `IQR 0.01`, `MinRatio 1.83×`**.
-    - `5%` near-null: `4.903 ms` vs. **`1.611 ms`** → **`3.04×` `[2.77–3.05×]`, `IQR 0.28`, `MinRatio 3.05×`**.
-    - `25%` near-null: `5.391 ms` vs. **`1.620 ms`** → **`3.32×` `[3.23–3.63×]`, `IQR 0.40`, `MinRatio 3.24×`** (`663 Ginv/s`, `0 NaN`).
-    - `50%` near-null: `5.272 ms` vs. **`2.661 ms`** → **`2.05×` `[1.81–3.16×]`, `IQR 1.35`, `MinRatio 3.17×`**.
-  - `[2] 3D Skeletal Rotor Steps (1.074G blends)`: SFU `SLERP` `6.542 ms` vs. Dipolar Zero-Trig + `2×` Newton–Schulz **`3.512 ms`** (**`305.71 Gblend/s`**) → **`1.82×` `[1.74–1.94×]`, `IQR 0.20`, `MinRatio 1.82×`** (`0 DIV`, `0 SQRT`, `0 NaN`).
-  - `[3] Planetary 6DoF Pose Encoding (1.074G poses)`: Trig+`sqrt` Dual Quat `5.379 ms` vs. Zero-Trig `S³×S³ ⊂ S⁷` Bi-Rotor **`3.619 ms`** (**`296.71 Gpose/s`**) → **`1.45×` `[1.39–1.63×]`, `IQR 0.24`, `MinRatio 1.45×`** (`0 NaN`).
-  - `[4] 8D E₈ Lattice Quantization (16.78M 8D vectors, 1 pass/vec)`: 240-Root Shell Search `16.168 ms` vs. Table-Free `O(8)` Coset `E₈` **`1.347 ms`** (**`12.46 Gvec/s`**) → **`12.00×` `[11.71–12.03×]`, `IQR 0.32`, `MinRatio 11.52×`** (`0 NaN`).
-- **Cross-Vendor Integrated GPU Reproduction (`AMD Radeon(TM) Graphics` RDNA2, `Vulkan 1.4.315`, `4,194,304` threads = `64 MB` SSBO, `25` Paired Trials):**
+    - `0%` clean: `2.948 ms` vs. **`1.617 ms`** → **`1.83×` `[1.82–1.92×]`, `IQR 0.10`, `MinRatio 1.83×`**.
+    - `5%` near-null: `4.916 ms` vs. **`1.619 ms`** → **`3.04×` `[3.03–3.33×]`, `IQR 0.30`, `MinRatio 3.04×`**.
+    - `25%` near-null: `5.243 ms` vs. **`1.627 ms`** → **`3.23×` `[3.22–3.49×]`, `IQR 0.27`, `MinRatio 3.23×`** (`660 Ginv/s`, `0 NaN`).
+    - `50%` near-null: `5.140 ms` vs. **`1.631 ms`** → **`3.16×` `[3.15–3.45×]`, `IQR 0.29`, `MinRatio 3.16×`**.
+  - `[2] 3D Skeletal Rotor Steps (1.074G blends)`: SFU `SLERP` `6.378 ms` vs. Dipolar Zero-Trig + `2×` Newton–Schulz **`3.512 ms`** (**`305.71 Gblend/s`**) → **`1.82×` `[1.73–1.86×]`, `IQR 0.13`, `MinRatio 1.82×`** (`0 DIV`, `0 SQRT`, `0 NaN`).
+  - `[3] Planetary 6DoF Pose Encoding (1.074G poses)`: Trig+`sqrt` Dual Quat `5.405 ms` vs. Zero-Trig `S³×S³ ⊂ S⁷` Bi-Rotor **`3.620 ms`** (**`296.63 Gpose/s`**) → **`1.45×` `[1.39–1.57×]`, `IQR 0.18`, `MinRatio 1.45×`** (`0 NaN`).
+  - `[4] 8D E₈ Lattice Quantization (16.78M 8D vectors, 1 pass/vec)`: 240-Root Shell Search `16.173 ms` vs. Table-Free `O(8)` Coset `E₈` **`1.348 ms`** (**`12.45 Gvec/s`**) → **`11.95×` `[11.83–12.04×]`, `IQR 0.21`, `MinRatio 11.71×`** (`0 NaN`).
+- **Integrated iGPU Reproduction & Scale Disclosure (`AMD Radeon(TM) Graphics` RDNA2 iGPU, `Vulkan 1.4.315`, `4,194,304` threads = `64 MB` SSBO × `16` steps = `67.11M` ops, `E8` = `1,048,576` vectors, `25` Paired Trials — scaled to avoid Windows WDDM 2s TDR; speedup ratios are exact within-device A/B comparisons, while raw `Gops/s` and `Gvec/s` are not comparable across dGPU vs. iGPU):**
   - `[1A] Simple if (CSEL)`: **`0.96×` `[0.96–0.96×]`, `IQR 0.00`, `MinRatio 0.96×`** across `0% / 25% / 50%` null (`3.998 ms` vs. `4.168 ms`).
-  - `[1B] Multi-Regime SFU Guard`: `0%` **`0.87×` `[0.87–0.87×]`**; `5%` **`2.24×` `[2.24–2.24×]`**; `25%` **`2.59×` `[2.58–2.59×]`, `IQR 0.00`, `MinRatio 2.59×`**; `50%` **`2.58×` `[2.58–2.59×]`, `MinRatio 2.59×`**.
-  - `[2] 3D Skeletal Rotor Steps (67.11M blends)`: `17.092 ms` vs. **`8.651 ms`** (`7.76 Gblend/s`) → **`1.98×` `[1.98–1.98×]`, `IQR 0.00`, `MinRatio 1.97×`**.
-  - `[3] Planetary 6DoF Bi-Rotor (67.11M poses)`: `13.068 ms` vs. **`9.241 ms`** (`7.26 Gpose/s`) → **`1.41×` `[1.41–1.41×]`, `IQR 0.00`, `MinRatio 1.41×`**.
-  - `[4] 8D E₈ Lattice Quantization (1.05M 8D vecs, 1 pass/vec)`: `16.993 ms` vs. **`0.800 ms`** (`1.31 Gvec/s`) → **`21.25×` `[21.22–21.30×]`, `IQR 0.07`, `MinRatio 2.13×10¹` (`21.33×`)**.
+  - `[1B] Multi-Regime SFU Guard`: `0%` **`0.87×` `[0.87–0.87×]`** (slower at `0%` clean); `5%` **`2.24×` `[2.24–2.24×]`**; `25%` **`2.58×` `[2.58–2.58×]`, `IQR 0.01`, `MinRatio 2.59×`**; `50%` **`2.59×` `[2.58–2.59×]`, `MinRatio 2.59×`**.
+  - `[2] 3D Skeletal Rotor Steps (67.11M blends)`: `17.099 ms` vs. **`8.654 ms`** (`7.75 Gblend/s` iGPU) → **`1.98×` `[1.98–1.98×]`, `IQR 0.00`, `MinRatio 1.98×`**.
+  - `[3] Planetary 6DoF Bi-Rotor (67.11M poses)`: `13.071 ms` vs. **`9.243 ms`** (`7.26 Gpose/s` iGPU) → **`1.41×` `[1.41–1.41×]`, `IQR 0.00`, `MinRatio 1.41×`**.
+  - `[4] 8D E₈ Lattice Quantization (1.05M 8D vecs, 1 pass/vec)`: `17.000 ms` vs. **`0.798 ms`** (`1.31 Gvec/s` iGPU) → **`21.30×` `[21.26–21.34×]`, `IQR 0.08`, `MinRatio 21.37×`**.

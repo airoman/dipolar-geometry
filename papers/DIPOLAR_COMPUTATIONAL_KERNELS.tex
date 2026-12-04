@@ -143,7 +143,7 @@ Scientific rigor requires stating clearly where Tikhonov--Dipolar substitution i
 \begin{table}[t]
 \centering
 \small
-\caption{Measured Multi-Trial Performance and Numerical Safety Summary Across CPU SIMD (\texttt{AMD Ryzen~7 7700X}, GCC~15.2) and Hardware Vulkan~1.4 GPU Compute (\texttt{NVIDIA GeForce RTX 5060 Ti}, \texttt{vkCmdWriteTimestamp}).}
+\caption{Measured Multi-Trial Performance Across CPU SIMD (\texttt{AMD Ryzen~7 7700X}, GCC~15.2) and Vulkan~1.4 GPUs (\texttt{RTX 5060 Ti} dGPU: $16.78\mathrm{M}\times 64 = 1.074\mathrm{G}$ ops, $16.78\mathrm{M}$ $E_8$ vecs; \texttt{AMD Radeon} iGPU: $4.19\mathrm{M}\times 16 = 67.1\mathrm{M}$ ops, $1.05\mathrm{M}$ $E_8$ vecs; raw throughput not comparable across dGPU vs.\ iGPU).}
 \label{tab:tradeoff}
 \begin{tabular}{@{}llrrl@{}}
 \toprule
@@ -157,11 +157,11 @@ CPU 4.0M 4-Bone Vertex Skinning & Guarded NLERP-\texttt{sqrt} & $6.75\text{ ms}$
 CPU 10M Planetary 6DoF ($\|t\|\le 10^3\text{ km}$) & Unit-$q_r$ Dual Quat $\mathrm{SE}(3)$ & $0.1227\text{ s}$ & $\mathbf{0.0497\text{ s}}$ & $\mathbf{2.47\times}$ ($< 9\times 10^{-8}$ \texttt{FP32} err, $\|t\|\le 10L$)\\
 CPU 10M 8D $E_8$ Quantization & 241-Root Codebook ($\Z^8$: $12.4\text{ ms}$) & $3.1127\text{ s}$ & $\mathbf{0.5939\text{ s}}$ & $\mathbf{5.24\times}$ vs.\ LUT ($-13.98\%$ MSE vs.\ $\Z^8$)\\
 \midrule
-GPU Vulkan ($1.074\mathrm{G}$): Inv vs.\ Simple \texttt{if} & Predicated \texttt{CSEL} ($25\%$) & $1.809\text{ ms}$ & $\mathbf{1.609\text{ ms}}$ & $\mathbf{1.13\times}$ [$1.12$--$1.13\times$] ($1.00\times$--$1.13\times$ range)\\
-GPU Vulkan ($1.074\mathrm{G}$): Inv vs.\ SFU Guard & \texttt{atan}/\texttt{sqrt} Guard ($25\%$) & $5.391\text{ ms}$ & $\mathbf{1.620\text{ ms}}$ & $\mathbf{3.32\times}$ [$3.23$--$3.63\times$] (Min $\mathbf{3.24\times}$)\\
-GPU Vulkan ($1.074\mathrm{G}$): 3D Rotor Blend & SFU \texttt{SLERP} (\texttt{acos}/\texttt{sin}) & $6.542\text{ ms}$ & $\mathbf{3.512\text{ ms}}$ & $\mathbf{1.82\times}$ [$1.74$--$1.94\times$] ($305.7\text{ Gblend/s}$)\\
-GPU Vulkan ($1.074\mathrm{G}$): Planetary 6DoF & Trig+\texttt{sqrt} Dual Quat $\mathrm{SE}(3)$ & $5.379\text{ ms}$ & $\mathbf{3.619\text{ ms}}$ & $\mathbf{1.45\times}$ [$1.39$--$1.63\times$] ($296.7\text{ Gpose/s}$)\\
-GPU Vulkan ($16.78\mathrm{M}$): 8D $E_8$ Quant. & 240-Root Shell Search & $16.17\text{ ms}$ & $\mathbf{1.347\text{ ms}}$ & $\mathbf{12.00\times}$ [$11.71$--$12.03\times$] ($12.46\text{ Gvec/s}$)\\
+GPU dGPU/iGPU: Inv vs.\ Simple \texttt{if} & Predicated \texttt{CSEL} ($25\%$) & $1.816\text{ ms}$ & $\mathbf{1.617\text{ ms}}$ & $\mathbf{1.12\times}$ ($1.00$--$1.13\times$ dGPU $\cdot$ $\mathbf{0.96\times}$ iGPU)\\
+GPU dGPU/iGPU: Inv vs.\ SFU Guard & \texttt{atan}/\texttt{sqrt} Guard ($25\%$) & $5.243\text{ ms}$ & $\mathbf{1.627\text{ ms}}$ & $\mathbf{3.23\times}$ [$3.22$--$3.49\times$] ($\cdot$ $\mathbf{2.58\times}$ iGPU)\\
+GPU dGPU/iGPU: 3D Rotor Blend & SFU \texttt{SLERP} (\texttt{acos}/\texttt{sin}) & $6.378\text{ ms}$ & $\mathbf{3.512\text{ ms}}$ & $\mathbf{1.82\times}$ [$1.73$--$1.86\times$] ($\cdot$ $\mathbf{1.98\times}$ iGPU)\\
+GPU dGPU/iGPU: Planetary 6DoF & Trig+\texttt{sqrt} Dual Quat $\mathrm{SE}(3)$ & $5.405\text{ ms}$ & $\mathbf{3.620\text{ ms}}$ & $\mathbf{1.45\times}$ [$1.39$--$1.57\times$] ($\cdot$ $\mathbf{1.41\times}$ iGPU)\\
+GPU dGPU/iGPU: 8D $E_8$ Quant. & 240-Root Shell ($1$ pass/vec) & $16.17\text{ ms}$ & $\mathbf{1.348\text{ ms}}$ & $\mathbf{11.95\times}$ [$11.83$--$12.04\times$] ($\cdot$ $\mathbf{21.30\times}$ iGPU)\\
 \bottomrule
 \end{tabular}
 \end{table}

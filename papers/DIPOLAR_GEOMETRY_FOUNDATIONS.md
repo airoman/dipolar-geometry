@@ -126,7 +126,7 @@ Furthermore, `CayleyRotorAndNewtonPolishGeneral.lean` certifies the zero-trigono
 
 In `VariationalAndDimensionalPhaseTransition.lean`, we prove two unifying structural theorems:
 1. **Unique Variational Minimizer:** Defining $`\mathcal{J}_\varepsilon(N, s) \coloneqq (N s - 1)^2 + \varepsilon^2 s^2`$, exact completion of the square gives $`\mathcal{J}_\varepsilon(N, s) - r_\varepsilon(N) = (N^2 + \varepsilon^2)(s - s_\varepsilon(N))^2 \ge 0`$; thus $`r_\varepsilon(N)`$ is the exact minimum action and $`s = s_\varepsilon(N)`$ is its **unique** global minimizer.
-2. **Unique 8D Non-Associative Cancellation Apex vs. 16D Obstruction:** Within `CD k`, $`k = 2`$ (4D quaternions) is non-commutative yet globally associative; $`k = 3`$ (8D octonions) is strictly non-associative ($`[e_1,e_2,e_4]\neq 0`$), **yet** satisfies universal bilinear dipolar right-cancellation $`(x *_{\boldsymbol{\mu}} y)*_{\boldsymbol{\mu}}\mathrm{inv}_\varepsilon(y) + r_\varepsilon(N_{\boldsymbol{\mu}}(y))x = x`$ for all $`x, y \in \mathrm{CD}(3)`$ and all $`\boldsymbol{\mu}`$; whereas at $`k = 4`$ (16D Euclidean sedenions), explicit Moreno zero divisors $`U=(e_1,e_2)`$ and $`V=(e_4,-e_7)`$ ($`N(U)=N(V)=2, U*V=0`$) strictly break bilinear right-cancellation for **every** $`\varepsilon > 0`$ with exact defect squared norm $`\frac{32}{(4+\varepsilon^2)^2} > 0`$ (even though univariate self-inversion survives for all $`k \in \mathbb{N}`$).
+2. **Unique 8D Non-Associative Cancellation Apex vs. Infinite-Tower `k ≥ 4` Obstruction:** Within `CD k`, $`k = 2`$ (4D quaternions) is non-commutative yet globally associative; $`k = 3`$ (8D octonions) is strictly non-associative ($`[e_1,e_2,e_4]\neq 0`$), **yet** satisfies universal bilinear dipolar right-cancellation $`(x *_{\boldsymbol{\mu}} y)*_{\boldsymbol{\mu}}\mathrm{inv}_\varepsilon(y) + r_\varepsilon(N_{\boldsymbol{\mu}}(y))x = x`$ for all $`x, y \in \mathrm{CD}(3)`$ and all $`\boldsymbol{\mu}`$; whereas for **every** higher level $`k = 4 + m \ge 4`$ ($`m \in \mathbb{N}`$, i.e., 16D sedenions, 32D pathions, 64D chingons, ad infinitum), canonically embedded Euclidean Moreno zero divisors $`U_m, V_m \in \mathrm{CD}(4+m)`$ ($`N(U_m)=N(V_m)=2, U_m * V_m = 0`$) strictly break bilinear right-cancellation for **every** $`\varepsilon > 0`$ with exact defect squared norm $`\frac{32}{(4+\varepsilon^2)^2} > 0`$ (`cd_ge4_infinite_tower_right_cancellation_obstruction`, even though univariate self-inversion survives for all $`k \in \mathbb{N}`$).
 
 ---
 
@@ -143,15 +143,15 @@ In `VariationalAndDimensionalPhaseTransition.lean`, we prove two unifying struct
 | 5 | `HigherCliffordHinge2PowK.lean` | `universal_2powk_clifford_hinge_iff`, split light-cone equivalence (all $`k \in \mathbb{N}`$ ) |
 | 6 | `ArbitraryEvenDimTensorIsometry.lean` | `dipolarTensor_tikhonov_partition`, `dipolarTensorInv_normSq_le` ($`D = m \cdot 2^k`$) |
 | 7 | `CayleyRotorAndNewtonPolishGeneral.lean` | `parametric_cayley_unit_norm`, `newtonPolish_quadratic_contraction` |
-| 8 | `VariationalAndDimensionalPhaseTransition.lean` | Unique variational minimizer $`\mathcal{J}_\varepsilon`$, $`k=3`$ bilinear cancellation & $`k=4`$ obstruction |
+| 8 | `VariationalAndDimensionalPhaseTransition.lean` | Unique variational minimizer $`\mathcal{J}_\varepsilon`$, $`k=3`$ bilinear cancellation & all-$`k\ge 4`$ infinite-tower obstruction |
 | 9 | `SymbolicEmittedCertificates.lean` | AST-emitted Tikhonov identities & `HasDerivAt` log-potential potential law |
 | 10 | `FoundationalSynthesis.lean` | `dipolar_geometry_foundational_synthesis` + per-theorem `#guard_msgs` axiom lock |
 
 | Core Geometric, Kinematic & GPU Repository | Dimension & Scope | Key Certified & Measured Contributions |
 | :--- | :--- | :--- |
-| [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) *(This Repo)* | 2ᵏ-D & m·2ᵏ-D | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, $`k=2\to 3\to 4`$ classification (10 modules; `6.30×` CPU / `3.24×` GPU) |
-| [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry) | 4D $`\mathbb{H}(\mu)`$ | $`\mathbb{T}^2 \subset S^3`$ hinge, zero-trig 3D IK (`1.31×` CPU) & skinning (`1.33×` CPU, `1.80×` Vulkan GPU, 16 modules) |
-| [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry) | 8D to 16D $`\mathbb{O}, \mathbb{S}`$ | $`S^3\times S^3 \subset S^7`$ 6DoF (`2.47×` CPU, `1.45×` GPU), `192/240` $`E_8`$ (`5.24×` CPU, `11.78×` GPU), Moreno 16D (16 modules) |
+| [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) *(This Repo)* | 2ᵏ-D & m·2ᵏ-D | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, all-$`k\ge 4`$ obstruction (10 modules; `6.30×` CPU; `0.96×–1.13×` `CSEL` parity / `3.23×` vs. SFU GPU) |
+| [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry) | 4D $`\mathbb{H}(\mu)`$ | $`\mathbb{T}^2 \subset S^3`$ hinge, zero-trig 3D IK (`1.31×` CPU) & skinning (`1.33×` CPU, `1.82×–1.98×` Vulkan GPU, 16 modules) |
+| [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry) | 8D to 16D $`\mathbb{O}, \mathbb{S}`$ | $`\mathrm{SE}(3)`$ group homomorphism on $`S^3\times S^3 \subset S^7`$ 6DoF (`2.47×` CPU, `1.41×–1.45×` GPU), `192/240` $`E_8`$ (`5.24×` CPU, `11.95×–21.30×` GPU, 16 modules) |
 | [`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders) | GPU Compute | Branchless GLSL / HLSL / WGSL / CUDA / Unity headers (`0 NaN`) & `RTX 5060 Ti` Vulkan `1.4` compute benchmark |
 | [`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution) | 1D to 2D ($`\mathbb{R}, \mathbb{C}`$) | Classical poles $`1/0, 0/0, \infty-\infty`$, Cauchy–Riemann harmonicity & UV cutoffs (16 modules) |
 

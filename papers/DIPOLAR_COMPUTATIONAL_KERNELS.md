@@ -100,11 +100,13 @@ By `dipolar_machine_precision_eps_rule` ($`|1 - N s_\varepsilon(N)| \le \varepsi
 | **4.0M 4-Bone Vertex Skinning** | Guarded NLERP-`sqrt` | `6.75 ms` | **`5.06 ms`** | **`1.33×`** iso-functional (`100%` $`180^\circ`$ twist radius) |
 | **10M Planetary 6DoF (`|t| <= 1,000 km`)** | Unit-$`q_r`$ Dual Quat $`\mathrm{SE}(3)`$ | `0.1227 s` | **`0.0497 s`** | **`2.47×`** (`< 9e-8` `FP32` rel. err for $`\|t\| \le 10L`$) |
 | **10M 8D E₈ Quantization (CPU)** | 241-Root Codebook ($`\mathbb{Z}^8`$: `12.4 ms`) | `3.1127 s` | **`0.5939 s`** | **`5.24×`** vs. LUT (`-13.98%` MSE vs. $`\mathbb{Z}^8`$) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Inv vs. Simple `if`** | Predicated `if (\|N\|<eps)` (`CSEL`) | `1.809 ms` | **`1.609 ms`** | **`1.13×`** `[1.12–1.13×]` (`1.00×–1.13×` `0–50%`; `0.96×` Radeon) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Inv vs. SFU Guard** | Multi-Regime `atan`/`sqrt` (`25%`) | `5.391 ms` | **`1.620 ms`** | **`3.32×`** `[3.23–3.63×]` (`MinRatio` **`3.24×`**; `2.59×` Radeon) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): 3D Rotor Blend** | SFU `SLERP` (`acos`/`sin`/`rsqrt`) | `6.542 ms` | **`3.512 ms`** | **`1.82×`** `[1.74–1.94×]` (`305.7 Gblend/s`; `1.98×` Radeon) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Planetary 6DoF** | Trig+`sqrt` Dual Quat $`\mathrm{SE}(3)`$ | `5.379 ms` | **`3.619 ms`** | **`1.45×`** `[1.39–1.63×]` (`296.7 Gpose/s`; `1.41×` Radeon) |
-| **GPU Vulkan (`RTX 5060 Ti`, `16.78M` vecs): 8D E₈ Quant.** | 240-Root Shell Search | `16.17 ms` | **`1.347 ms`** | **`12.00×`** `[11.71–12.03×]` (`12.46 Gvec/s`; `21.25×` Radeon) |
+| **GPU Vulkan (`RTX` dGPU `1.074G` / `Radeon` iGPU `67.1M`*): Inv vs. Simple `if`** | Predicated `if (\|N\|<eps)` (`CSEL`) | `1.816 ms` | **`1.617 ms`** | **`1.12×`** `[1.11–1.13×]` (`1.00×–1.13×` dGPU · **`0.96×`** iGPU parity) |
+| **GPU Vulkan (`RTX` dGPU `1.074G` / `Radeon` iGPU `67.1M`*): Inv vs. SFU Guard** | Multi-Regime `atan`/`sqrt` (`25%`) | `5.243 ms` | **`1.627 ms`** | **`3.23×`** `[3.22–3.49×]` (`Min` **`3.23×`** · **`2.58×`** iGPU; `0.87×` `0%` iGPU) |
+| **GPU Vulkan (`RTX` dGPU `1.074G` / `Radeon` iGPU `67.1M`*): 3D Rotor Blend** | SFU `SLERP` (`acos`/`sin`/`rsqrt`) | `6.378 ms` | **`3.512 ms`** | **`1.82×`** `[1.73–1.86×]` (`305.7 Gblend/s` dGPU · **`1.98×`** iGPU) |
+| **GPU Vulkan (`RTX` dGPU `1.074G` / `Radeon` iGPU `67.1M`*): Planetary 6DoF** | Trig+`sqrt` Dual Quat $`\mathrm{SE}(3)`$ | `5.405 ms` | **`3.620 ms`** | **`1.45×`** `[1.39–1.57×]` (`296.6 Gpose/s` dGPU · **`1.41×`** iGPU) |
+| **GPU Vulkan (`RTX` `16.78M` / `Radeon` `1.05M`* vecs): 8D E₈ Quant.** | 240-Root Shell Search (`1` pass/vec) | `16.17 ms` | **`1.348 ms`** | **`11.95×`** `[11.83–12.04×]` (`12.45 Gvec/s` dGPU · **`21.30×`** iGPU) |
+
+*\*Per-device GPU scale: discrete `RTX 5060 Ti` dGPU runs `16.78M` `vec4` × `64` steps (`256 MB` SSBO, `16.78M` `E8` vecs); integrated `AMD Radeon` RDNA2 iGPU runs `4.19M` `vec4` × `16` steps (`64 MB` SSBO, `1.05M` `E8` vecs) to avoid WDDM 2s TDR. Speedup ratios are exact within-device paired comparisons; raw `Gops/s` and `Gvec/s` are not comparable across dGPU vs. iGPU.*
 
 ## 5. Formal Verification in Lean 4: What Is Certified vs. Empirical
 

@@ -141,6 +141,14 @@ info: 'DipolarGeometryFoundations.cayley_dickson_phase_transition_classification
 #print axioms cayley_dickson_phase_transition_classification
 
 /--
+info: 'DipolarGeometryFoundations.cd_ge4_infinite_tower_right_cancellation_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms cd_ge4_infinite_tower_right_cancellation_obstruction
+
+/--
 info: 'DipolarGeometryFoundations.dipolar_geometry_foundational_synthesis' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]

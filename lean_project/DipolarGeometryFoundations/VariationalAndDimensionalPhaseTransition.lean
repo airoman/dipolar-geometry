@@ -220,6 +220,69 @@ private theorem zero_mul_cd (μ : ℕ → ℝ) {k : ℕ} (y : CD k) : CD.mul μ 
     _ = CD.smul 0 (CD.mul μ CD.one y) := CD.mul_smul_left μ 0 CD.one y
     _ = CD.zero := zero_eq_smul_zero _
 
+private theorem mul_zero_cd (μ : ℕ → ℝ) {k : ℕ} (x : CD k) : CD.mul μ x CD.zero = CD.zero := by
+  calc CD.mul μ x CD.zero
+      = CD.mul μ x (CD.smul 0 (CD.one : CD k)) := by rw [zero_eq_smul_zero]
+    _ = CD.smul 0 (CD.mul μ x CD.one) := CD.mul_smul_right μ 0 x CD.one
+    _ = CD.zero := zero_eq_smul_zero _
+
+private theorem conj_zero_cd : {k : ℕ} → CD.conj (CD.zero : CD k) = CD.zero
+  | 0 => by simp [CD.zero, CD.conj]
+  | k + 1 => by
+      have hneg0 : CD.neg (CD.zero : CD k) = CD.zero := by
+        rw [CD.neg_eq_smul_neg_one]
+        induction k with
+        | zero => simp [CD.smul, CD.zero]
+        | succ m ih => simp [CD.smul, CD.zero, ih]
+      simp [CD.zero, CD.conj, conj_zero_cd (k := k), hneg0]
+
+private theorem normSq_zero_cd (μ : ℕ → ℝ) : {k : ℕ} → CD.normSq μ (CD.zero : CD k) = 0
+  | 0 => by simp [CD.zero, CD.normSq]
+  | k + 1 => by simp [CD.zero, CD.normSq, normSq_zero_cd μ (k := k)]
+
+private theorem smul_zero_vec_cd (s : ℝ) : {k : ℕ} → CD.smul s (CD.zero : CD k) = CD.zero
+  | 0 => by simp [CD.zero, CD.smul]
+  | k + 1 => by simp [CD.zero, CD.smul, smul_zero_vec_cd s (k := k)]
+
+/-- Canonical left subalgebra embedding `CD k ↪ CD (k + 1)`, `x ↦ (x, 0)`. -/
+def embedLeft {k : ℕ} (x : CD k) : CD (k + 1) :=
+  CD.pair x CD.zero
+
+theorem embedLeft_mul (μ : ℕ → ℝ) {k : ℕ} (x y : CD k) :
+    CD.mul μ (embedLeft x) (embedLeft y) = embedLeft (CD.mul μ x y) := by
+  simp [embedLeft, CD.mul, conj_zero_cd, zero_mul_cd, mul_zero_cd,
+    smul_zero_vec_cd, CD.sub_eq_add_neg, CD.add_zero_cd]
+  have hneg0 : CD.neg (CD.zero : CD k) = CD.zero := by
+    rw [CD.neg_eq_smul_neg_one]
+    exact smul_zero_vec_cd (-1)
+  rw [hneg0, CD.add_zero_cd]
+
+theorem embedLeft_normSq (μ : ℕ → ℝ) {k : ℕ} (x : CD k) :
+    CD.normSq μ (embedLeft x) = CD.normSq μ x := by
+  simp [embedLeft, CD.normSq, normSq_zero_cd]
+
+/-- Iterated canonical embedding `CD 4 ↪ CD (4 + m)` for every `m : ℕ` (`16D, 32D, 64D, ...`). -/
+def liftFromCD4 : (m : ℕ) → CD 4 → CD (4 + m)
+  | 0, x => x
+  | m + 1, x => embedLeft (liftFromCD4 m x)
+
+theorem liftFromCD4_zero : (m : ℕ) → liftFromCD4 m CD.zero = CD.zero
+  | 0 => rfl
+  | m + 1 => by
+      change embedLeft (liftFromCD4 m CD.zero) = CD.pair CD.zero CD.zero
+      rw [liftFromCD4_zero m]
+      rfl
+
+theorem liftFromCD4_mul (μ : ℕ → ℝ) : (m : ℕ) → (x y : CD 4) →
+    CD.mul μ (liftFromCD4 m x) (liftFromCD4 m y) = liftFromCD4 m (CD.mul μ x y)
+  | 0, _, _ => rfl
+  | m + 1, x, y => by simp [liftFromCD4, embedLeft_mul, liftFromCD4_mul μ m x y]
+
+theorem liftFromCD4_normSq (μ : ℕ → ℝ) : (m : ℕ) → (x : CD 4) →
+    CD.normSq μ (liftFromCD4 m x) = CD.normSq μ x
+  | 0, _ => rfl
+  | m + 1, x => by simp [liftFromCD4, embedLeft_normSq, liftFromCD4_normSq μ m x]
+
 private theorem normSq_smul_cd (μ : ℕ → ℝ) (s : ℝ) : {k : ℕ} → (x : CD k) →
     CD.normSq μ (CD.smul s x) = s ^ 2 * CD.normSq μ x
   | 0, CD.base r => by simp [CD.smul, CD.normSq]; ring
@@ -229,6 +292,52 @@ private theorem sub_smul_right_one (r : ℝ) : {k : ℕ} → (x : CD k) →
     CD.sub x (CD.smul r x) = CD.smul (1 - r) x
   | 0, CD.base v => by simp [CD.sub, CD.smul]; ring
   | k + 1, CD.pair a b => by simp [CD.sub, CD.smul, sub_smul_right_one r (k := k)]
+
+/-- **Infinite-Tower Obstruction Theorem (`∀ m : ℕ`, ALL `k = 4 + m ≥ 4`, i.e., `16D, 32D, 64D, ...`):**
+    Not only at `k = 4` (`16D` sedenions), but at **EVERY** higher level `4 + m` (`m : ℕ`) of the
+    Euclidean Cayley–Dickson tower (`32D` pathions, `64D` chingons, `128D` routons, ad infinitum),
+    there exist explicit vectors `U_m, V_m : CD (4 + m)` with `N(U_m) = N(V_m) = 2` and `U_m * V_m = 0`
+    such that for **every** `ε > 0`, bilinear dipolar right-cancellation strictly FAILS with the
+    exact non-vanishing Euclidean squared defect norm `32 / (4 + ε^2)^2 > 0`, whereas univariate
+    Tikhonov self-inversion `V_m * dipolarInv(V_m) + r_ε(N(V_m)) • 1 = 1` holds for all `m : ℕ`! -/
+theorem cd_ge4_infinite_tower_right_cancellation_obstruction (m : ℕ) (ε : ℝ) (hε : ε > 0) :
+    let Um : CD (4 + m) := liftFromCD4 m sedenionMorenoU
+    let Vm : CD (4 + m) := liftFromCD4 m sedenionMorenoV
+    let lhs := CD.add (CD.mul euclidModuli (CD.mul euclidModuli Um Vm)
+                              (CD.dipolarInv euclidModuli ε Vm))
+                      (CD.smul (dipolarResidual ε (CD.normSq euclidModuli Vm)) Um)
+    CD.normSq euclidModuli Um = 2 ∧
+    CD.normSq euclidModuli Vm = 2 ∧
+    CD.mul euclidModuli Um Vm = CD.zero ∧
+    CD.normSq euclidModuli (CD.sub Um lhs) = 32 / (4 + ε ^ 2) ^ 2 ∧
+    lhs ≠ Um ∧
+    CD.add (CD.mul euclidModuli Vm (CD.dipolarInv euclidModuli ε Vm))
+           (CD.scalar (dipolarResidual ε (CD.normSq euclidModuli Vm))) = CD.one := by
+  intro Um Vm lhs
+  have ⟨hU4, hV4, hUV4⟩ := sedenionMoreno_norms_and_zero_product
+  have hUm : CD.normSq euclidModuli Um = 2 := by
+    dsimp [Um]; rw [liftFromCD4_normSq, hU4]
+  have hVm : CD.normSq euclidModuli Vm = 2 := by
+    dsimp [Vm]; rw [liftFromCD4_normSq, hV4]
+  have hUVm : CD.mul euclidModuli Um Vm = CD.zero := by
+    dsimp [Um, Vm]; rw [liftFromCD4_mul, hUV4, liftFromCD4_zero]
+  have hlhs : lhs = CD.smul (dipolarResidual ε 2) Um := by
+    dsimp [lhs]; rw [hUVm, hVm, zero_mul_cd, CD.zero_add_cd]
+  have hsub : CD.sub Um lhs = CD.smul (1 - dipolarResidual ε 2) Um := by
+    rw [hlhs, sub_smul_right_one]
+  have hnorm : CD.normSq euclidModuli (CD.sub Um lhs) = 32 / (4 + ε ^ 2) ^ 2 := by
+    rw [hsub, normSq_smul_cd, hUm]
+    unfold dipolarResidual
+    have hden : (2 : ℝ) ^ 2 + ε ^ 2 ≠ 0 := ne_of_gt (by positivity)
+    field_simp [hden]
+    ring
+  refine ⟨hUm, hVm, hUVm, hnorm, ?_, CD.dipolarCD_tikhonov_unity euclidModuli ε hε Vm⟩
+  intro heq
+  have hzero_sub : CD.sub Um lhs = CD.zero := by
+    rw [heq, CD.sub_eq_add_neg, CD.add_neg_self_cd]
+  rw [hzero_sub, normSq_zero_cd] at hnorm
+  have hpos : (32 : ℝ) / (4 + ε ^ 2) ^ 2 > 0 := by positivity
+  linarith
 
 /-- **`k = 4` (`16D` Sedenions) Sharp Right-Cancellation Obstruction Theorem:**
     For EVERY `ε > 0`, bilinear dipolar right-cancellation strictly FAILS on the Euclidean

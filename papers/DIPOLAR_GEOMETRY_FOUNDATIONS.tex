@@ -229,7 +229,7 @@ To establish why the dipolar pair $(s_\varepsilon, r_\varepsilon)$ and dimension
 For every $\varepsilon > 0$:
 \begin{enumerate}
   \item \textbf{Unique Variational Minimizer:} Defining the regularized inverse action $\mathcal{J}_\varepsilon(N, s) \coloneqq (N s - 1)^2 + \varepsilon^2 s^2$, exact completion of the square gives $\mathcal{J}_\varepsilon(N, s) - r_\varepsilon(N) = (N^2 + \varepsilon^2)\bigl(s - s_\varepsilon(N)\bigr)^2 \ge 0$; hence $r_\varepsilon(N)$ is the exact minimum action and $s = s_\varepsilon(N)$ is its \emph{unique} global minimizer.
-  \item \textbf{Unique $8\mathrm{D}$ Non-Associative Cancellation Apex vs.\ $16\mathrm{D}$ Obstruction:} Within $\mathrm{CD}(k)$: (i) at $k = 2$ ($4\mathrm{D}$ quaternions), multiplication is non-commutative yet globally associative $(xy)z = x(yz)$; (ii) at $k = 3$ ($8\mathrm{D}$ octonions), associativity breaks ($[e_1,e_2,e_4]\neq 0$), yet \emph{universal bilinear dipolar right-cancellation} $(x *_{\boldsymbol{\mu}} y)*_{\boldsymbol{\mu}}\operatorname{inv}_\varepsilon(y) + r_\varepsilon(N_{\boldsymbol{\mu}}(y))\,x = x$ holds for all $x, y \in \mathrm{CD}(3)$ and all $\boldsymbol{\mu}$; and (iii) at $k = 4$ ($16\mathrm{D}$ Euclidean sedenions), explicit Moreno zero divisors $U = (e_1,e_2)$ and $V = (e_4,-e_7)$ ($N(U)=N(V)=2$, $U*V=0$) violate bilinear right-cancellation for \emph{every} $\varepsilon > 0$, leaving exact squared defect norm $\|U - [(U*V)\operatorname{inv}_\varepsilon(V) + r_\varepsilon(N(V))U]\|^2 = \frac{32}{(4 + \varepsilon^2)^2} > 0$ even though univariate self-inversion $V*\operatorname{inv}_\varepsilon(V) + r_\varepsilon(N(V))1 = 1$ holds for all $k \in \N$.
+  \item \textbf{Unique $8\mathrm{D}$ Non-Associative Cancellation Apex vs.\ Infinite-Tower $k \ge 4$ Obstruction:} Within $\mathrm{CD}(k)$: (i) at $k = 2$ ($4\mathrm{D}$ quaternions), multiplication is non-commutative yet globally associative $(xy)z = x(yz)$; (ii) at $k = 3$ ($8\mathrm{D}$ octonions), associativity breaks ($[e_1,e_2,e_4]\neq 0$), yet \emph{universal bilinear dipolar right-cancellation} $(x *_{\boldsymbol{\mu}} y)*_{\boldsymbol{\mu}}\operatorname{inv}_\varepsilon(y) + r_\varepsilon(N_{\boldsymbol{\mu}}(y))\,x = x$ holds for all $x, y \in \mathrm{CD}(3)$ and all $\boldsymbol{\mu}$; and (iii) for \emph{every} higher level $k = 4 + m \ge 4$ ($m \in \N$, covering $16\mathrm{D}$ sedenions, $32\mathrm{D}$ pathions, $64\mathrm{D}$ chingons, ad infinitum), canonically embedded Euclidean Moreno zero divisors $U_m, V_m \in \mathrm{CD}(4+m)$ ($N(U_m)=N(V_m)=2$, $U_m*V_m=0$) violate bilinear right-cancellation for \emph{every} $\varepsilon > 0$, leaving exact squared defect norm $\|U_m - [(U_m*V_m)\operatorname{inv}_\varepsilon(V_m) + r_\varepsilon(N(V_m))U_m]\|^2 = \frac{32}{(4 + \varepsilon^2)^2} > 0$ (\texttt{cd\_ge4\_infinite\_tower\_right\_cancellation\_obstruction}) even though univariate self-inversion $V_m*\operatorname{inv}_\varepsilon(V_m) + r_\varepsilon(N(V_m))1 = 1$ holds for all $k \in \N$.
 \end{enumerate}
 \end{theorem}
 
@@ -255,7 +255,7 @@ Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers 
 5 & \texttt{HigherCliffordHinge2PowK} & \texttt{universal\_2powk\_clifford\_hinge\_iff}, split light-cone equivalence (all $k \in \N$)\\
 6 & \texttt{ArbitraryEvenDimTensorIsometry} & \texttt{dipolarTensor\_tikhonov\_partition}, \texttt{dipolarTensorInv\_normSq\_le} ($D = m\cdot 2^k$)\\
 7 & \texttt{CayleyRotorAndNewtonPolishGeneral} & \texttt{parametric\_cayley\_unit\_norm}, \texttt{newtonPolish\_quadratic\_contraction}\\
-8 & \texttt{VariationalAndDimensionalPhaseTransition} & Unique variational minimizer $\mathcal{J}_\varepsilon$, $k=3$ bilinear cancellation \& $k=4$ obstruction\\
+8 & \texttt{VariationalAndDimensionalPhaseTransition} & Unique variational minimizer $\mathcal{J}_\varepsilon$, $k=3$ bilinear cancellation \& all-$k\ge 4$ obstruction\\
 9 & \texttt{SymbolicEmittedCertificates} & AST-emitted Tikhonov identities \& \texttt{HasDerivAt} log-potential law\\
 10 & \texttt{FoundationalSynthesis} & \texttt{dipolar\_geometry\_foundational\_synthesis} + per-theorem \texttt{\#guard\_msgs} axiom lock\\
 \bottomrule
@@ -271,10 +271,10 @@ Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers 
 \toprule
 \textbf{Core Repository} & \textbf{Dimension \& Scope} & \textbf{Key Certified \& Measured Contributions}\\
 \midrule
-\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, $k=2\to 3\to 4$ ($10$ modules)\\
-\texttt{dipolar-coquaternion-geometry} & $4\mathrm{D}$ $\HH(\mu)$ & $\mathbb{T}^2 \subset S^3$ hinge, zero-trig 3D IK ($1.31\times$) \& skinning ($1.80\times$ GPU, $16$ modules)\\
-\texttt{dipolar-octonion-geometry} & $8\mathrm{D}$--$16\mathrm{D}$ $\OO,\SSed$ & $S^3\times S^3 \subset S^7$ 6DoF ($2.47\times$), $E_8$ ($5.24\times$ CPU / $11.78\times$ GPU, $16$ modules)\\
-\texttt{dipolar-gpu-shaders} & GPU Compute / 3D & GLSL/HLSL/WGSL/CUDA headers \& Vulkan~1.4 \texttt{RTX 5060 Ti} benchmark\\
+\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, all-$k\ge 4$ obstruction ($10$ modules)\\
+\texttt{dipolar-coquaternion-geometry} & $4\mathrm{D}$ $\HH(\mu)$ & $\mathbb{T}^2 \subset S^3$ hinge, zero-trig 3D IK ($1.31\times$) \& skinning ($1.82\times$--$1.98\times$ GPU, $16$ modules)\\
+\texttt{dipolar-octonion-geometry} & $8\mathrm{D}$--$16\mathrm{D}$ $\OO,\SSed$ & $\mathrm{SE}(3)$ group 6DoF ($2.47\times$), $E_8$ ($5.24\times$ CPU / $11.95\times$--$21.30\times$ GPU, $16$ modules)\\
+\texttt{dipolar-gpu-shaders} & GPU Compute / 3D & GLSL/HLSL/WGSL/CUDA headers \& dGPU+iGPU Vulkan~1.4 CSV benchmark\\
 \texttt{dipolar-singularity-resolution} & $1\mathrm{D}$--$2\mathrm{D}$ ($\R, \C$) & Classical poles $1/0, 0/0, \infty-\infty$, Cauchy--Riemann \& UV ($16$ modules)\\
 \bottomrule
 \end{tabular}
