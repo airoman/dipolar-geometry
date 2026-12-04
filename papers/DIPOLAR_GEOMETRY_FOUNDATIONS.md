@@ -144,7 +144,7 @@ In `VariationalAndDimensionalPhaseTransition.lean`, we prove two unifying struct
 | 6 | `ArbitraryEvenDimTensorIsometry.lean` | `dipolarTensor_tikhonov_partition`, `dipolarTensorInv_normSq_le` ($`D = m \cdot 2^k`$) |
 | 7 | `CayleyRotorAndNewtonPolishGeneral.lean` | `parametric_cayley_unit_norm`, `newtonPolish_quadratic_contraction` |
 | 8 | `VariationalAndDimensionalPhaseTransition.lean` | Unique variational minimizer $`\mathcal{J}_\varepsilon`$, $`k=3`$ bilinear cancellation & all-$`k\ge 4`$ infinite-tower obstruction |
-| 9 | `SymbolicEmittedCertificates.lean` | **10 AST-emitted differential & Lebesgue integral certificates**: `HasDerivAt` slope & 2nd-order curvature, 3rd-order jerk quartic, & exact FTC-2 interval integrals |
+| 9 | `SymbolicEmittedCertificates.lean` | **11 AST-emitted differential & Lebesgue integral certificates**: analytic `HasDerivAt` slope, curvature & 3rd-order jerk (`auto_hasDerivAt_dipolarInv_jerk`), & exact FTC-2 interval integrals |
 | 10 | `FoundationalSynthesis.lean` | `dipolar_geometry_foundational_synthesis` + per-theorem `#guard_msgs` axiom lock |
 
 | Core Geometric, Kinematic & GPU Repository | Dimension & Scope | Key Certified & Measured Contributions |

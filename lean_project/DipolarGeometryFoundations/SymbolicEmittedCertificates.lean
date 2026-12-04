@@ -145,6 +145,34 @@ theorem auto_hasDerivAt_dipolarInv_curvature {eps : ℝ} (heps : 0 < eps) (x : �
 #guard_msgs in
 #print axioms auto_hasDerivAt_dipolarInv_curvature
 
+/-- Analytic HasDerivAt of dipolar curvature 2t(t^2 - 3 eps^2)/(t^2 + eps^2)^3 yielding exact 3rd-order jerk. -/
+theorem auto_hasDerivAt_dipolarInv_jerk {eps : ℝ} (heps : 0 < eps) (x : ℝ) :
+    HasDerivAt (fun t : ℝ => (2 * t * (t ^ 2 - 3 * eps ^ 2)) / (t ^ 2 + eps ^ 2) ^ 3) (-(6 * (x ^ 4 - 6 * x ^ 2 * eps ^ 2 + eps ^ 4)) / (x ^ 2 + eps ^ 2) ^ 4) x := by
+  have hden : x ^ 2 + eps ^ 2 ≠ 0 := by positivity
+  have hden3 : (x ^ 2 + eps ^ 2) ^ 3 ≠ 0 := pow_ne_zero 3 hden
+  have hfn_eq : (fun t : ℝ => (2 * t * (t ^ 2 - 3 * eps ^ 2)) / (t ^ 2 + eps ^ 2) ^ 3) =
+      (fun t : ℝ => (2 * t ^ 3 - 6 * eps ^ 2 * t) / (t ^ 2 + eps ^ 2) ^ 3) := by
+    ext t; ring
+  rw [hfn_eq]
+  have hnum0 := ((hasDerivAt_pow 3 x).const_mul 2).sub ((hasDerivAt_id' x).const_mul (6 * eps ^ 2))
+  have hnum : HasDerivAt (fun t : ℝ => 2 * t ^ 3 - 6 * eps ^ 2 * t) (6 * x ^ 2 - 6 * eps ^ 2) x := by
+    convert hnum0 using 1; ring
+  have hbase : HasDerivAt (fun t : ℝ => t ^ 2 + eps ^ 2) (2 * x) x := by
+    simpa using (hasDerivAt_pow 2 x).add_const (eps ^ 2)
+  have hcub0 := (hbase.mul hbase).mul hbase
+  have hcub : HasDerivAt (fun t : ℝ => (t ^ 2 + eps ^ 2) ^ 3) (3 * (x ^ 2 + eps ^ 2) ^ 2 * (2 * x)) x := by
+    convert hcub0 using 1
+    · ext t; simp; ring
+    · simp; ring
+  have hq := hnum.div hcub hden3
+  convert hq using 1
+  field_simp [hden]
+  ring
+
+/-- info: 'DipolarSymbolicEngine.auto_hasDerivAt_dipolarInv_jerk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms auto_hasDerivAt_dipolarInv_jerk
+
 /-- Exact Lebesgue interval integrals of the Dipolar Inverse (log-potential + symmetric zero-cancellation) and Poisson Kernel (Wigner arctan phase). -/
 theorem auto_intervalIntegral_dipolar_potential_and_wigner_phase {eps : ℝ} (heps : 0 < eps) (a b R : ℝ) :
     (∫ t : ℝ in a..b, t / (t ^ 2 + eps ^ 2)) = (Real.log (b ^ 2 + eps ^ 2) - Real.log (a ^ 2 + eps ^ 2)) / 2 ∧ (∫ t : ℝ in (-R)..R, t / (t ^ 2 + eps ^ 2)) = 0 ∧ (∫ t : ℝ in a..b, eps / (t ^ 2 + eps ^ 2)) = Real.arctan (b / eps) - Real.arctan (a / eps) := by

@@ -176,6 +176,36 @@ def emit_certificates():
         ],
     })
 
+    # 8b. Analytic HasDerivAt for the 3rd Derivative (Jerk) of x / (x^2 + eps^2)
+    certs.append({
+        "name": "auto_hasDerivAt_dipolarInv_jerk",
+        "doc": "Analytic HasDerivAt of dipolar curvature 2t(t^2 - 3 eps^2)/(t^2 + eps^2)^3 yielding exact 3rd-order jerk.",
+        "binders": "{eps : ℝ} (heps : 0 < eps) (x : ℝ)",
+        "stmt": "HasDerivAt (fun t : ℝ => (2 * t * (t ^ 2 - 3 * eps ^ 2)) / (t ^ 2 + eps ^ 2) ^ 3) (-(6 * (x ^ 4 - 6 * x ^ 2 * eps ^ 2 + eps ^ 4)) / (x ^ 2 + eps ^ 2) ^ 4) x",
+        "proof": [
+            "have hden : x ^ 2 + eps ^ 2 ≠ 0 := by positivity",
+            "have hden3 : (x ^ 2 + eps ^ 2) ^ 3 ≠ 0 := pow_ne_zero 3 hden",
+            "have hfn_eq : (fun t : ℝ => (2 * t * (t ^ 2 - 3 * eps ^ 2)) / (t ^ 2 + eps ^ 2) ^ 3) =",
+            "    (fun t : ℝ => (2 * t ^ 3 - 6 * eps ^ 2 * t) / (t ^ 2 + eps ^ 2) ^ 3) := by",
+            "  ext t; ring",
+            "rw [hfn_eq]",
+            "have hnum0 := ((hasDerivAt_pow 3 x).const_mul 2).sub ((hasDerivAt_id' x).const_mul (6 * eps ^ 2))",
+            "have hnum : HasDerivAt (fun t : ℝ => 2 * t ^ 3 - 6 * eps ^ 2 * t) (6 * x ^ 2 - 6 * eps ^ 2) x := by",
+            "  convert hnum0 using 1; ring",
+            "have hbase : HasDerivAt (fun t : ℝ => t ^ 2 + eps ^ 2) (2 * x) x := by",
+            "  simpa using (hasDerivAt_pow 2 x).add_const (eps ^ 2)",
+            "have hcub0 := (hbase.mul hbase).mul hbase",
+            "have hcub : HasDerivAt (fun t : ℝ => (t ^ 2 + eps ^ 2) ^ 3) (3 * (x ^ 2 + eps ^ 2) ^ 2 * (2 * x)) x := by",
+            "  convert hcub0 using 1",
+            "  · ext t; simp; ring",
+            "  · simp; ring",
+            "have hq := hnum.div hcub hden3",
+            "convert hq using 1",
+            "field_simp [hden]",
+            "ring",
+        ],
+    })
+
     # 9. Exact Definite Lebesgue Interval Integrals (FTC-2):
     #    (a) ∫_{a..b} t / (t² + eps²) dt = (ln(b² + eps²) - ln(a² + eps²)) / 2
     #    (b) ∫_{-R..R} t / (t² + eps²) dt = 0 (Global Principal-Value Neutrality across x = 0!)
