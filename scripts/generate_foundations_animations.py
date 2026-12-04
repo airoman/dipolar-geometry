@@ -273,7 +273,7 @@ def draw_anim_01(cv: GdiCanvas, f_idx: int, total: int):
     # Top Title Banner
     cv.rect(12, 8, 948, 38, (14, 24, 50), BORDER, bw=1.2, radius=8)
     cv.text_box(24, 14, 936,
-                "Lean 4 Verified (8 Modules, 0 sorry): How Each Level k of the 2ᵏ-D Tower Governs Division & Clifford Hinges",
+                "Lean 4 Verified (10 Modules, 0 sorry): How Each Level k of the 2ᵏ-D Tower Governs Division & Clifford Hinges",
                 GOLD, size=12.5, weight=700, align="center")
 
     # LEFT PANEL: 1. Select / Climb Level k in the 2^k-D Tower
