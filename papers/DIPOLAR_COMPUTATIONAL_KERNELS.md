@@ -100,11 +100,11 @@ By `dipolar_machine_precision_eps_rule` ($`|1 - N s_\varepsilon(N)| \le \varepsi
 | **4.0M 4-Bone Vertex Skinning** | Guarded NLERP-`sqrt` | `6.75 ms` | **`5.06 ms`** | **`1.33×`** iso-functional (`100%` $`180^\circ`$ twist radius) |
 | **10M Planetary 6DoF (`|t| <= 1,000 km`)** | Unit-$`q_r`$ Dual Quat $`\mathrm{SE}(3)`$ | `0.1227 s` | **`0.0497 s`** | **`2.47×`** (`< 9e-8` `FP32` rel. err for $`\|t\| \le 10L`$) |
 | **10M 8D E₈ Quantization (CPU)** | 241-Root Codebook ($`\mathbb{Z}^8`$: `12.4 ms`) | `3.1127 s` | **`0.5939 s`** | **`5.24×`** vs. LUT (`-13.98%` MSE vs. $`\mathbb{Z}^8`$) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Inv vs. Simple `if`** | Predicated `if (\|N\|<eps)` (`CSEL`) | `1.809 ms` | **`1.605 ms`** | **`1.13×`** (`[IQR 0.01]`, `1.00×–1.13×` across DVFS) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Inv vs. SFU Guard** | Multi-Regime `atan`/`sqrt` (`25%`) | `5.429 ms` | **`1.834 ms`** | **`3.06×`** (`[IQR 1.26]`, P0 `min` **`3.24×`**, `665 Ginv/s`) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): 3D Rotor Blend** | SFU `SLERP` (`acos`/`sin`/`rsqrt`) | `6.540 ms` | **`3.512 ms`** | **`1.86×`** (`[IQR 0.16]`, P0 `min` **`1.82×`**, `305.7 Gblend/s`) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Planetary 6DoF** | Trig+`sqrt` Dual Quat $`\mathrm{SE}(3)`$ | `5.439 ms` | **`3.618 ms`** | **`1.45×`** (`[IQR 0.15]`, P0 `min` **`1.45×`**, `296.8 Gpose/s`) |
-| **GPU Vulkan (`RTX 5060 Ti`, `16.78M` vecs): 8D E₈ Quant.** | 240-Root Shell Search | `15.91 ms` | **`1.349 ms`** | **`11.68×`** (`[IQR 5.91]`, P0 `min` **`11.55×`**, `12.44 Gvec/s`) |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Inv vs. Simple `if`** | Predicated `if (\|N\|<eps)` (`CSEL`) | `1.809 ms` | **`1.609 ms`** | **`1.13×`** `[1.12–1.13×]` (`1.00×–1.13×` `0–50%`; `0.96×` Radeon) |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Inv vs. SFU Guard** | Multi-Regime `atan`/`sqrt` (`25%`) | `5.391 ms` | **`1.620 ms`** | **`3.32×`** `[3.23–3.63×]` (`MinRatio` **`3.24×`**; `2.59×` Radeon) |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): 3D Rotor Blend** | SFU `SLERP` (`acos`/`sin`/`rsqrt`) | `6.542 ms` | **`3.512 ms`** | **`1.82×`** `[1.74–1.94×]` (`305.7 Gblend/s`; `1.98×` Radeon) |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Planetary 6DoF** | Trig+`sqrt` Dual Quat $`\mathrm{SE}(3)`$ | `5.379 ms` | **`3.619 ms`** | **`1.45×`** `[1.39–1.63×]` (`296.7 Gpose/s`; `1.41×` Radeon) |
+| **GPU Vulkan (`RTX 5060 Ti`, `16.78M` vecs): 8D E₈ Quant.** | 240-Root Shell Search | `16.17 ms` | **`1.347 ms`** | **`12.00×`** `[11.71–12.03×]` (`12.46 Gvec/s`; `21.25×` Radeon) |
 
 ## 5. Formal Verification in Lean 4: What Is Certified vs. Empirical
 

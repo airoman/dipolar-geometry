@@ -76,29 +76,36 @@ This protocol documents the reference hardware, compiler toolchain, threading co
 
 ---
 
-### Benchmark D — `06_dipolar_gpu_shaders` (Physical Discrete GPU Vulkan 1.4 Interleaved A/B Benchmark & DVFS Disclosure)
-- **Sources:** `06_dipolar_gpu_shaders/benchmarks/dipolar_vulkan_bench.comp` (SPIR-V `dipolar_vulkan_bench.spv`) + `06_dipolar_gpu_shaders/benchmarks/bench_vulkan_gpu_compute.cpp`
+### Benchmark D — `06_dipolar_gpu_shaders` (Cross-Vendor Vulkan 1.4 Interleaved A/B Benchmark, Raw 25-Trial CSV & DVFS Disclosure)
+- **Sources & Audited Raw Data:** `06_dipolar_gpu_shaders/benchmarks/dipolar_vulkan_bench.comp` (SPIR-V `dipolar_vulkan_bench.spv`), `06_dipolar_gpu_shaders/benchmarks/bench_vulkan_gpu_compute.cpp`, `06_dipolar_gpu_shaders/benchmarks/results/vulkan_25trials_multi_gpu.csv` (`500` raw trial rows across `2` GPUs), and `06_dipolar_gpu_shaders/scripts/verify_vulkan_csv_results.py`.
 - **DVFS Bimodality & Interleaved Command-Buffer Design:**
   - On unlocked Windows WDDM discrete GPUs (without Administrator `nvidia-smi -lgc` clock locking), hardware DVFS boost governors dynamically step between **P0 boost (`~2.6 GHz`, e.g., `~1.60 ms` Dipolar inv)** and **P2 power-save (`~1.35 GHz`, `~2.71 ms` Dipolar inv)** if host-side `vkQueueWaitIdle` round-trips introduce idle gaps or thermal/power caps trigger mid-suite.
-  - To prevent unpaired clock-state bias *without* requiring Administrator privileges, `bench_vulkan_gpu_compute.cpp` records `24` warmup dispatches + **`25` interleaved `Baseline ↔ Dipolar` pairs** inside a **single Vulkan command buffer** separated by `VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT` barriers, and prints **Median, Interquartile Range (`IQR = P75 − P25`), and P0-Boost `Min`** for both latency and paired per-trial speedup!
-  - Optional locked-clock reproduction (Administrator shell): `nvidia-smi -lgc 2550,2550` before running, followed by `nvidia-smi -rgc` to restore default DVFS.
+  - To prevent unpaired clock-state bias *without* requiring Administrator privileges, `bench_vulkan_gpu_compute.cpp` records `24` warmup dispatches + **`25` interleaved `Baseline ↔ Dipolar` pairs** inside a **single Vulkan command buffer** separated by `VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT` barriers, printing **Paired Median, explicit `[P25–P75]` quartiles, `IQR`, and `MinRatio` (`min_base / min_dip`)** for every workload!
+  - Optional locked-clock reproduction (Administrator shell): pass `--lock-clocks` (`nvidia-smi -lgc 2550,2550` before running, followed by automatic `nvidia-smi -rgc` on exit).
 - **Predicated Simple `if` vs. Multi-Regime SFU Guard Distinction:**
-  - Modern SIMT shader compilers predicate a trivial 2-line guard `if (abs(N) < eps) acc = 0; else acc = q/N;` into conditional-select (`CSEL`) instructions without flushing the warp—yielding **`1.00×–1.13×`** iso-clock parity against Dipolar `N / fma(N, N, eps2)` (while Dipolar additionally preserves smooth $C^\infty$ derivatives and exact Tikhonov unity).
-  - By contrast, multi-regime guards that invoke Special Function Unit (`atan`/`sin`/`sqrt`) damping near the null cone (`|N| < 1e-3`) serialize warp SFU pipelines and incur **`1.83×` (`0%` null) to `3.06×–3.24×` (`25%–50%` null)** slowdowns.
+  - Modern SIMT shader compilers predicate a trivial 2-line guard `if (abs(N) < eps) acc = 0; else acc = q/N;` into conditional-select (`CSEL`) instructions without flushing the warp—yielding **`1.00×–1.13×`** on `RTX 5060 Ti` (`0.96×` on `AMD Radeon`, i.e., iso-clock SIMT parity) against Dipolar `N / fma(N, N, eps2)`, while Dipolar additionally preserves smooth $C^\infty$ derivatives and exact Tikhonov unity.
+  - By contrast, multi-regime guards that invoke Special Function Unit (`atan`/`sin`/`sqrt`) damping near the null cone (`|N| < 1e-3`) serialize warp SFU pipelines and incur **`1.83×` (`0%` null) to `3.04×–3.32×` (`5%–25%` null, `MinRatio 3.05×–3.24×`)** slowdowns on `RTX 5060 Ti` and **`2.24×–2.59×`** slowdowns on `AMD Radeon`.
 - **Commands:**
   ```bash
   cd 06_dipolar_gpu_shaders
   glslangValidator -V benchmarks/dipolar_vulkan_bench.comp -o benchmarks/dipolar_vulkan_bench.spv
   g++ -std=c++17 -O3 benchmarks/bench_vulkan_gpu_compute.cpp -lvulkan-1 -o bench_vulkan_gpu
-  ./bench_vulkan_gpu benchmarks/dipolar_vulkan_bench.spv
+  ./bench_vulkan_gpu benchmarks/dipolar_vulkan_bench.spv --lock-clocks --all-devices --export-csv benchmarks/results/vulkan_25trials_multi_gpu.csv --export-json benchmarks/results/vulkan_summary_multi_gpu.json
+  python3 scripts/verify_vulkan_csv_results.py
   ```
-- **Reference Interleaved Results (`NVIDIA GeForce RTX 5060 Ti`, `Vulkan 1.4.341`, `16,777,216` threads = `256 MB` SSBO, `25` Paired Trials):**
-  - `[1A] Light-Cone Inv vs. Predicated Simple if (1.074G ops)`: `0%` null `1.809 ms` vs. **`1.602 ms`** (**`1.13×` [`IQR 0.00`]**); `25%` null `1.809 ms` vs. **`1.605 ms`** (**`1.13×` [`IQR 0.01`]**; un-locked DVFS transitions across runs span `1.00×–1.13×`).
+- **Reference Interleaved Results — Discrete GPU (`NVIDIA GeForce RTX 5060 Ti`, `Vulkan 1.4.341`, `16,777,216` threads = `256 MB` SSBO, `25` Paired Trials):**
+  - `[1A] Light-Cone Inv vs. Predicated Simple if (1.074G ops)`: `0%` null `1.809 ms` vs. **`1.603 ms`** (**`1.13×` `[P25–P75: 1.13–1.13×]`, `IQR 0.00`, `MinRatio 1.13×`**); `25%` null `1.809 ms` vs. **`1.609 ms`** (**`1.13×` `[1.12–1.13×]`, `IQR 0.01`, `MinRatio 1.13×`**); `50%` null `2.716 ms` vs. **`2.717 ms`** (**`1.00×` `[0.95–1.05×]`, `MinRatio 1.00×`** — full `0–50%` range **`1.00×–1.13×`**).
   - `[1B] Light-Cone Inv vs. Multi-Regime SFU Guard (1.074G ops)`:
-    - `0%` clean: `2.940 ms` (`min 2.939`) vs. **`1.605 ms`** (`min 1.604`) → **`1.83×` [`IQR 0.12`]** (`min` **`1.83×`**).
-    - `5%` near-null: `5.139 ms` (`min 4.899`) vs. **`1.612 ms`** (`min 1.608`) → **`3.04×` [`IQR 1.24`]** (`min` **`3.05×`**).
-    - `25%` near-null: `5.429 ms` (`min 5.226`) vs. **`1.834 ms`** (`min 1.613`) → **`3.06×` [`IQR 1.26`]** (`min` **`3.24×`**, `665 Ginv/s` P0, `0 NaN`).
-    - `50%` near-null: `5.132 ms` (`min 5.123`) vs. **`1.618 ms`** (`min 1.613`) → **`3.18×` [`IQR 0.14`]** (`min` **`3.18×`**).
-  - `[2] 3D Skeletal Rotor Steps (1.074G blends)`: SFU `SLERP` `6.540 ms` (`min 6.358`) vs. Dipolar Zero-Trig + `2×` Newton–Schulz **`3.512 ms`** (`min 3.500`, **`305.71 Gblend/s`**) → **`1.86×` [`IQR 0.16`]** (`min` **`1.82×`**, `0 DIV`, `0 SQRT`, `0 NaN`).
-  - `[3] Planetary 6DoF Pose Encoding (1.074G poses)`: Trig+`sqrt` Dual Quat `5.439 ms` (`min 5.233`) vs. Zero-Trig `S³×S³ ⊂ S⁷` Bi-Rotor **`3.618 ms`** (`min 3.606`, **`296.79 Gpose/s`**) → **`1.45×` [`IQR 0.15`]** (`min` **`1.45×`**, `0 NaN`).
-  - `[4] 8D E₈ Lattice Quantization (16.78M 8D vectors)`: 240-Root Shell Search `15.911 ms` (`min 15.450`) vs. Table-Free `O(8)` Coset `E₈` **`1.349 ms`** (`min 1.338`, **`12.44 Gvec/s`**) → **`11.68×` [`IQR 5.91`]** (`min` **`11.55×`**, `0 NaN`).
+    - `0%` clean: `2.940 ms` vs. **`1.607 ms`** → **`1.83×` `[1.83–1.83×]`, `IQR 0.01`, `MinRatio 1.83×`**.
+    - `5%` near-null: `4.903 ms` vs. **`1.611 ms`** → **`3.04×` `[2.77–3.05×]`, `IQR 0.28`, `MinRatio 3.05×`**.
+    - `25%` near-null: `5.391 ms` vs. **`1.620 ms`** → **`3.32×` `[3.23–3.63×]`, `IQR 0.40`, `MinRatio 3.24×`** (`663 Ginv/s`, `0 NaN`).
+    - `50%` near-null: `5.272 ms` vs. **`2.661 ms`** → **`2.05×` `[1.81–3.16×]`, `IQR 1.35`, `MinRatio 3.17×`**.
+  - `[2] 3D Skeletal Rotor Steps (1.074G blends)`: SFU `SLERP` `6.542 ms` vs. Dipolar Zero-Trig + `2×` Newton–Schulz **`3.512 ms`** (**`305.71 Gblend/s`**) → **`1.82×` `[1.74–1.94×]`, `IQR 0.20`, `MinRatio 1.82×`** (`0 DIV`, `0 SQRT`, `0 NaN`).
+  - `[3] Planetary 6DoF Pose Encoding (1.074G poses)`: Trig+`sqrt` Dual Quat `5.379 ms` vs. Zero-Trig `S³×S³ ⊂ S⁷` Bi-Rotor **`3.619 ms`** (**`296.71 Gpose/s`**) → **`1.45×` `[1.39–1.63×]`, `IQR 0.24`, `MinRatio 1.45×`** (`0 NaN`).
+  - `[4] 8D E₈ Lattice Quantization (16.78M 8D vectors, 1 pass/vec)`: 240-Root Shell Search `16.168 ms` vs. Table-Free `O(8)` Coset `E₈` **`1.347 ms`** (**`12.46 Gvec/s`**) → **`12.00×` `[11.71–12.03×]`, `IQR 0.32`, `MinRatio 11.52×`** (`0 NaN`).
+- **Cross-Vendor Integrated GPU Reproduction (`AMD Radeon(TM) Graphics` RDNA2, `Vulkan 1.4.315`, `4,194,304` threads = `64 MB` SSBO, `25` Paired Trials):**
+  - `[1A] Simple if (CSEL)`: **`0.96×` `[0.96–0.96×]`, `IQR 0.00`, `MinRatio 0.96×`** across `0% / 25% / 50%` null (`3.998 ms` vs. `4.168 ms`).
+  - `[1B] Multi-Regime SFU Guard`: `0%` **`0.87×` `[0.87–0.87×]`**; `5%` **`2.24×` `[2.24–2.24×]`**; `25%` **`2.59×` `[2.58–2.59×]`, `IQR 0.00`, `MinRatio 2.59×`**; `50%` **`2.58×` `[2.58–2.59×]`, `MinRatio 2.59×`**.
+  - `[2] 3D Skeletal Rotor Steps (67.11M blends)`: `17.092 ms` vs. **`8.651 ms`** (`7.76 Gblend/s`) → **`1.98×` `[1.98–1.98×]`, `IQR 0.00`, `MinRatio 1.97×`**.
+  - `[3] Planetary 6DoF Bi-Rotor (67.11M poses)`: `13.068 ms` vs. **`9.241 ms`** (`7.26 Gpose/s`) → **`1.41×` `[1.41–1.41×]`, `IQR 0.00`, `MinRatio 1.41×`**.
+  - `[4] 8D E₈ Lattice Quantization (1.05M 8D vecs, 1 pass/vec)`: `16.993 ms` vs. **`0.800 ms`** (`1.31 Gvec/s`) → **`21.25×` `[21.22–21.30×]`, `IQR 0.07`, `MinRatio 2.13×10¹` (`21.33×`)**.
