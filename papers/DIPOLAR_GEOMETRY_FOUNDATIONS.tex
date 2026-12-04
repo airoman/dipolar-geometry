@@ -38,7 +38,7 @@
 \begin{abstract}
 Classical division singularities---ranging from scalar poles $1/0$ and indeterminate quotients $0/0$ in $\R$, to hyperbolic light-cone blow-ups $N_{-1}(q) = 0$ in split-coquaternions $\widetilde{\HH}$, $180^\circ$ antipodal degeneracies in 3D inverse kinematics, 7-dimensional null cones in split-octonions $\widetilde{\OO}$, and Euclidean zero divisors in 16-dimensional sedenions $\SSed$---arise whenever a real quadratic form $N(x)$ vanishes while algebraic inversion demands $\bar{x}/N(x)$.
 
-In this foundational monograph, we construct and formally verify \textbf{Dipolar Geometry} in \textbf{Lean~4} (Mathlib4 \texttt{v4.36.0}, 8 foundational modules, \texttt{autoImplicit = false}, zero \texttt{sorry}, compile-time locked to standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) across arbitrary $2^k$-dimensional multipolar Cayley--Dickson algebras $\mathrm{CD}(\boldsymbol{\mu}, k)$ and composite $m \cdot 2^k$-dimensional tensor bundles. We establish five principal results:
+In this foundational monograph, we construct and formally verify \textbf{Dipolar Geometry} in \textbf{Lean~4} (Mathlib4 \texttt{v4.36.0}, 10 foundational modules, \texttt{autoImplicit = false}, zero \texttt{sorry}, compile-time locked to standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) across arbitrary $2^k$-dimensional multipolar Cayley--Dickson algebras $\mathrm{CD}(\boldsymbol{\mu}, k)$ and composite $m \cdot 2^k$-dimensional tensor bundles. We establish five principal results:
 (1)~Exact forward and relative error identities for the universal \textbf{Dipolar Regularization Operator} $s_\varepsilon(N) = \frac{N}{N^2+\varepsilon^2}$, proving sharp global boundedness $|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}$, cubic far-field error decay $|\frac{1}{N} - s_\varepsilon(N)| \le \frac{\varepsilon^2}{|N|^3}$, and an exact IEEE-754 machine-precision selection law $\varepsilon^2 \le u_{\mathrm{mach}} N_{\min}^2$.
 (2)~A unified branchless resolution of the classical indeterminate forms $1/0$, $0/0$, and symmetric $\infty-\infty$ dipoles.
 (3)~Structural induction over all $k \in \N$ proving that \emph{even beyond Hurwitz's norm-composition wall} ($k \ge 4$, dimension $2^k \ge 16$), every multipolar algebra $\mathrm{CD}(\boldsymbol{\mu}, k)$ satisfies $x *_{\boldsymbol{\mu}} \bar{x} = N_{\boldsymbol{\mu}}(x)\cdot 1$ and exact Tikhonov--Dipolar unity $x *_{\boldsymbol{\mu}} \mathrm{inv}_\varepsilon(x) + r_\varepsilon(N_{\boldsymbol{\mu}}(x))\cdot 1 = 1$.
@@ -265,20 +265,17 @@ Viewed as a formal deductive rule system over Mathlib4's axiomatic real numbers 
 \begin{table}[t]
 \centering
 \small
-\caption{Verified Companion Repositories (Lean~4, zero \texttt{sorry}) Serving as Formal Appendices.}
+\caption{Core Geometric, Kinematic \& GPU Companion Repositories (Lean~4, zero \texttt{sorry}). Standalone pure-math formalization appendices on $\mathbb{T}^2\subset S^3$ (\texttt{dipolar-past-future-algebra} [11 modules], \texttt{riemann-dipolar-geometry} [42 modules], and \texttt{double-slit-phase-geometry} [9 Hilbert-space modules]) are archived separately.}
 \label{tab:appendices}
 \begin{tabular}{@{}lll@{}}
 \toprule
-\textbf{Companion Repository} & \textbf{Dimension \& Scope} & \textbf{Key Certified Contributions}\\
+\textbf{Core Repository} & \textbf{Dimension \& Scope} & \textbf{Key Certified \& Measured Contributions}\\
 \midrule
-\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, $k=2\to 3\to 4$ classification (10 modules)\\
-\texttt{dipolar-singularity-resolution} & $1\mathrm{D}$--$2\mathrm{D}$ ($\R, \C$) & Classical poles $1/0, 0/0, \infty-\infty$, Sokhotski--Plemelj \& UV (16 modules)\\
-\texttt{dipolar-gpu-shaders} & GPU Compute / 3D & Branchless GLSL, HLSL, WGSL, CUDA \& Unity PBR/ML kernels\\
-\texttt{dipolar-coquaternion-geometry} & $4\mathrm{D}$ $\HH(\mu)$ & $\mathbb{T}^2 \subset S^3$ hinge, zero-trig 3D IK ($1.31\times$) \& skinning ($1.33\times$) (16 modules)\\
-\texttt{dipolar-octonion-geometry} & $8\mathrm{D}$--$16\mathrm{D}$ $\OO,\SSed$ & $S^3\times S^3 \subset S^7$, $192/240$ $E_8$ null cone ($5.24\times$), 6DoF ($2.47\times$) (16 modules)\\
-\texttt{dipolar-past-future-algebra} & $2\mathrm{D}$ Temporal & Hyperbolic light-cone pairs \& $2\times 2/3\times 3$ Hankel masking vs.\ amplification (11 modules)\\
-\texttt{double-slit-phase-geometry} & Quantum $\C^n$ \& $\mathbb{T}^2\subset S^3$ & Hilbert Born law, commuting ($\le 2$) vs.\ Tsirelson ($\le 2\sqrt{2}$) \& $U(2)$ marginals (9 modules)\\
-\texttt{riemann-dipolar-geometry} & Analytic $\zeta(s)$ & Critical-line dipolar phase geometry \& spectral identities (42 modules)\\
+\texttt{dipolar-geometry} (This Repo) & $2^k\mathrm{D}$ \& $m\cdot 2^k\mathrm{D}$ & Inductive $x\bar{x}=N(x)1$, $2^{k+1}\mathrm{D}$ Hinge, $k=2\to 3\to 4$ ($10$ modules)\\
+\texttt{dipolar-coquaternion-geometry} & $4\mathrm{D}$ $\HH(\mu)$ & $\mathbb{T}^2 \subset S^3$ hinge, zero-trig 3D IK ($1.31\times$) \& skinning ($1.80\times$ GPU, $16$ modules)\\
+\texttt{dipolar-octonion-geometry} & $8\mathrm{D}$--$16\mathrm{D}$ $\OO,\SSed$ & $S^3\times S^3 \subset S^7$ 6DoF ($2.47\times$), $E_8$ ($5.24\times$ CPU / $11.78\times$ GPU, $16$ modules)\\
+\texttt{dipolar-gpu-shaders} & GPU Compute / 3D & GLSL/HLSL/WGSL/CUDA headers \& Vulkan~1.4 \texttt{RTX 5060 Ti} benchmark\\
+\texttt{dipolar-singularity-resolution} & $1\mathrm{D}$--$2\mathrm{D}$ ($\R, \C$) & Classical poles $1/0, 0/0, \infty-\infty$, Cauchy--Riemann \& UV ($16$ modules)\\
 \bottomrule
 \end{tabular}
 \end{table}

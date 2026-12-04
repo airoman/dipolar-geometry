@@ -1,0 +1,130 @@
+# Zero-Trigonometry Dipolar Kinematics and Compact $`S^3 \times S^3 \subset S^7`$ Bi-Rotors: Machine-Verified 3D Inverse Kinematics, Skeletal Skinning, Planetary 6DoF Poses, and the 8D Algebraic Cancellation Ceiling
+
+**Author:** Mariano Martín Ramírez Tamayo  
+**Affiliation:** Independent Researcher (Computer Engineering studies, Universidad Autónoma Metropolitana (UAM) Azcapotzalco, Mexico)  
+**ORCID:** [0009-0005-6194-1845](https://orcid.org/0009-0005-6194-1845) · **Date:** December 2026 · **MSC 2020:** 70B10, 68U05, 65D18, 17A35, 68V20  
+**Target Subject Areas:** `cs.GR` (Graphics) · `cs.RO` (Robotics) · `math.MG` (Metric & Differential Geometry)  
+**Formal Proofs & Code:** [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) (`10` modules) · [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry) (`16` modules) · [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry) (`16` modules) · [`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)
+
+---
+
+## Abstract
+
+While Hamilton's unit quaternions $`\mathbb{H} \cong S^3`$ have eliminated Euler $`\pm 90^\circ`$ gimbal lock since 1844 via the classical double cover $`\mathrm{Ad}(-q) = \mathrm{Ad}(q)`$, contemporary 3D graphics, robotics, and aerospace simulation pipelines continue to suffer four coupled numerical and architectural bottlenecks: (i) transcendental `acos`/`atan2`/`sin` Special Function Unit (SFU) stalls and $`\pm 180^\circ`$ antipodal `0/0` degeneracies in inverse kinematics (IK) and `SLERP`; (ii) `1/\sqrt{N}` normalization calls, `if (dot < 0)` hemisphere branches, and Linear Blend Skinning (LBS) volume collapse at $`180^\circ`$ forearm twist; (iii) unbounded quadratic growth $`\|q_d\|^2 = \frac{1}{4}\|t\|^2`$ of the translational component in standard $`\mathrm{SE}(3)`$ dual quaternions $`q_r + \epsilon q_d`$ across planetary or orbital scales; and (iv) lack of a sharp algebraic characterization explaining why compact rotor lifting terminates at dimension 8.
+
+In this focused study, we present a unified, 100% rational ($`\{+, -, \times, /\}`$, zero `acos`/`atan2`/`sin`/`cos`/`sqrt`, zero `if` branches) **3D-to-6DoF Dipolar Kinematic Hierarchy**, unconditionally machine-verified in **Lean 4** (`v4.36.0` + Mathlib4, `42` kinematic & algebraic modules across `4D` and `8D`, `0 sorry`, compile-time `#guard_msgs` locked to `[propext, Classical.choice, Quot.sound]`) and benchmarked on both wide-SIMD CPU (`AMD Ryzen 7 7700X`) and physical discrete GPU compute (`NVIDIA GeForce RTX 5060 Ti`, Vulkan `1.4` `vkCmdWriteTimestamp`):
+
+1. **Zero-Trig, `sqrt`-Free 3D Alignment Rotor & Skinning on $`\mathbb{H}(\mu)`$ (`4D`):** Combining the damped bilinear alignment rotor $`q_\Delta(u,v) = (\frac{1}{2}\|u+v\|^2 + \gamma^2,\; \eta(u \times v))`$ ($`q_\Delta u \bar{q}_\Delta = N_1(q_\Delta)v`$ for unit $`u, v`$, with strictly positive scalar part $`w_\Delta \ge \gamma^2 > 0`$ even at $`u = -v`$, $`180^\circ`$) with the dipolar sandwich $`R_{1,\varepsilon}(q,p) = \frac{N_1(q)}{N_1(q)^2+\varepsilon^2}(q p \bar{q})`$ and Newton–Schulz sphere contraction $`c = \frac{1}{2}(3 - N)`$ (`|1 - N'| \le (1 - N)^2`) eliminates antipodal snaps and preserves `100.00%` twist cross-section (`1.31×` CPU 3D IK vs. Melax CCD; `1.33×` CPU 4-bone skinning; **`1.80×` GPU Vulkan speedup** at **`295.93 Gblend/s`** vs. transcendental SFU `SLERP`).
+2. **Compact Planetary 6DoF Bi-Rotor on the Octonionic Clifford Hinge $`S^3 \times S^3 \subset S^7`$ (`8D`):** Lifting rotation $`r = \mathcal{C}_3(g) \in S^3`$ and horizon-scaled translation $`q_t = \mathcal{C}_3(t / 2L) \in S^3`$ onto the 6D Clifford Hinge $`\Psi = \frac{1}{\sqrt{2}}(r, q_t) \in S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) \subset S^7 \cap \{N_{1,-1} = 0\}`$ replaces the unbounded dual-quaternion norm $`\|q_d\|^2 = \frac{1}{4}\|t\|^2`$ with an exact unit octonion $`N_{1,1}(\Psi) \equiv 1`$ (`< 8.7e-8` `FP32` round-trip relative error for $`\|t\| \le 10L`$ governed by condition number $`\kappa = 1 + \|t\|^2/(4L^2)`$), achieving **`2.47×` CPU speedup** (`201.40 Mpose/s`) and **`1.45×` GPU Vulkan speedup** (**`297.71 Gpose/s`**) over unit-$`q_r`$ trigonometric dual quaternions.
+3. **The `k = 2 → 3 → 4` Dimensional Phase-Transition Theorem (Why Kinematics Stops at `8D`):** Formalizing the multipolar Cayley–Dickson tower `CD k` in Lean 4 proves that **8D Octonions (`k = 3`)** form the **unique non-associative dimension** where universal bilinear dipolar right-cancellation $`(x * y) * \mathrm{inv}_\varepsilon(y) + r_\varepsilon(N(y))x = x`$ still holds (`Moufang` loop), whereas crossing to **16D Euclidean Sedenions (`k = 4`)** triggers an unconditional Moreno zero-divisor obstruction ($`U * V = 0`$ with $`N(U)=N(V)=2`$) leaving exact cancellation defect $`\frac{32}{(4+\varepsilon^2)^2} > 0`$ for every $`\varepsilon > 0`$.
+
+---
+
+## 1. Introduction: Separating Classical Quaternion Facts from Open Pipeline Bottlenecks
+
+In geometric computing and robotics, it is essential to separate what unit quaternions solved two centuries ago from the computational bottlenecks that still degrade modern SIMD/SIMT engines:
+
+- **What Hamilton's Quaternions Already Solve (`1844`):** Euler angles $(\phi, \theta, \psi)$ lose one rotational degree of freedom at $\theta = \pm 90^\circ$ (gimbal lock) because $\mathrm{SO}(3)$ admits no singularity-free global 3-parameter chart. Representing 3D rotations via the double cover $S^3 \to \mathrm{SO}(3)$, $v \mapsto q v \bar{q}$, eliminates topological gimbal lock completely.
+- **What Remains Broken in Standard Quaternion & Dual-Quaternion Pipelines:**
+  1. **Antipodal `180°` IK & `SLERP` Singularities:** Standard vector-to-vector alignment $q \propto (1 + u \cdot v,\; u \times v)$ collapses identically to $(0, \mathbf{0})$ at $u = -v$ ($180^\circ$), forcing `if (dot < -0.9999f)` branches that stall 32-wide GPU warps, while `SLERP` divides by $\sin\Omega \to 0$ and saturates GPU Special Function Units (`acos`, `sin`, `inversesqrt`).
+  2. **Normalization `sqrt` Overhead & Skinning Volume Collapse:** Multi-bone Linear Blend Skinning (LBS) collapses forearm cross-sections to zero at $180^\circ$ twist ("candy-wrapper" artifact), whereas Dual-Quaternion Skinning (DQS) [9] and guarded `NLERP` require per-vertex `1/\sqrt{N}` calls and hemisphere sign branches.
+  3. **Unbounded Translational Norm in `SE(3)` Dual Quaternions:** A rigid pose $(R, t) \in \mathrm{SE}(3)$ encoded as $\hat{q} = q_r + \epsilon q_d$ ($q_d = \frac{1}{2} t q_r$) keeps $\|q_r\|^2 = 1$ while $\|q_d\|^2 = \frac{1}{4}\|t\|^2$ grows quadratically without bound ($\approx 2.5 \times 10^{11}$ at orbital scale $\|t\| = 10^6\text{ m}$), preventing uniform unit-sphere storage and polynomial Newton–Schulz normalization across all 8 coordinates.
+
+This paper synthesizes and benchmarks a **purely rational (`{+, -, *, /}`), branchless kinematic architecture** spanning `4D` phase-modulated coquaternions $\mathbb{H}(\mu)$ and `8D` octonionic Clifford hinges $S^3 \times S^3 \subset S^7$, proving both its exact algebraic invariants and its sharp `8D → 16D` dimensional boundary in **Lean 4**.
+
+---
+
+## 2. Variational Dipolar Foundation & Zero-Trig 3D Kinematics in $`\mathbb{H}(\mu)`$
+
+### 2.1 Unique Variational Minimizer of the Regularized Inverse Action
+For any quadratic norm $N \in \mathbb{R}$ and regularization scale $\varepsilon > 0$, consider the Tikhonov inverse action $\mathcal{J}_\varepsilon(N, s) \coloneqq (N s - 1)^2 + \varepsilon^2 s^2$ [7]. Completing the square yields the exact algebraic identity (`VariationalAndDimensionalPhaseTransition.lean`):
+
+$$\mathcal{J}_\varepsilon(N, s) - r_\varepsilon(N) = (N^2 + \varepsilon^2)\bigl(s - s_\varepsilon(N)\bigr)^2 \ge 0, \qquad s_\varepsilon(N) = \frac{N}{N^2 + \varepsilon^2}, \qquad r_\varepsilon(N) = \frac{\varepsilon^2}{N^2 + \varepsilon^2}.$$
+
+Thus $s_\varepsilon(N)$ is the **unique** global minimizer of $\mathcal{J}_\varepsilon(N, \cdot)$, bounded sharply by $|s_\varepsilon(N)| \le \frac{1}{2\varepsilon}$, satisfying exact partition of unity $N s_\varepsilon(N) + r_\varepsilon(N) = 1$, and achieving machine-precision fidelity $|1 - N s_\varepsilon(N)| \le u_{\mathrm{mach}}$ whenever $\varepsilon^2 \le u_{\mathrm{mach}} N_{\min}^2$ ($\varepsilon = 10^{-5}, \varepsilon^2 = 10^{-10}$ for unit-norm `FP32`).
+
+### 2.2 Zero-Trig 3D Inverse Kinematics & `sqrt`-Free Skeletal Skinning
+Over $\mathbb{H}(\mu)$ ($i^2 = -1$, $j_\mu^2 = k_\mu^2 = -\mu$, $N_\mu(q) = w^2 + x^2 + \mu(y^2 + z^2)$), setting $\mu = +1$ gives the rational 3D kinematic primitives (`BranchlessRotorKinematicsNoWrapNoGimbal.lean`, `DipolarInverseKinematicsZeroTrig.lean`):
+
+1. **Dipolar `sqrt`-Free Sandwich Operator:** For any non-unit chordal blend $q = \sum_{k=1}^m w_k q_k$ (with hemisphere sign aligned to a reference bone), transforming a 3D vertex $p \in \mathrm{Im}(\mathbb{H})$ via
+   $$R_{1,\varepsilon}(q, p) = s_\varepsilon(N_1(q))\,(q p \bar{q}) = \frac{N_1(q)}{N_1(q)^2 + \varepsilon^2}\,(q p \bar{q})$$
+   uses **zero `sqrt` calls and zero branches**, agrees to machine precision with unit rotation $q_{\mathrm{unit}} p \bar{q}_{\mathrm{unit}}$ away from $N_1(q) = 0$, vanishes smoothly at the antipodal midpoint $q = 0$ (`0 NaN`), and preserves `100%` cross-sectional radius under $180^\circ$ twist.
+2. **Division-Free Newton–Schulz Sphere Polish:** When explicit unit rotors are iterated across frames, replacing `q * inversesqrt(dot(q,q))` with $q' = \frac{1}{2}(3 - N_1(q))\,q$ obeys exact quadratic contraction $1 - N_1(q') = \frac{1}{4}(1 - N_1(q))^2(4 - N_1(q))$, requiring **only FMA instructions (`0 DIV`, `0 SQRT`)**.
+3. **Antipodal-Safe Zero-Trig 3D IK Rotor:** Given unit current and target directions $u, v \in S^2$, define for damping $\gamma > 0$ and $\eta = \sqrt{1 + \gamma^2}$:
+   $$q_\Delta(u, v) = \Bigl(\tfrac{1}{2}\|u + v\|^2 + \gamma^2,\;\; \eta\,(u \times v)\Bigr), \qquad S(q) = \frac{2}{1 + N_1(q)}\,q.$$
+   At exact alignment ($u = v$), $w_\Delta = 2 + \gamma^2$; at exact $180^\circ$ opposition ($u = -v$), $w_\Delta = \gamma^2 > 0$ remains strictly positive (preventing `0/0` NaN blow-up), and whenever $\gamma = 0$ ($\eta = 1$, $u \neq -v$), Lean 4 certifies the exact polynomial alignment identity $q_\Delta u \bar{q}_\Delta = N_1(q_\Delta)\,v$.
+
+![Figure 1: Inductive Multipolar Cayley–Dickson Tower & Clifford Hinges](figures/fig1_multipolar_cd_tower_2powk.svg)
+
+---
+
+## 3. Lifting 3D to Compact 6DoF on $`S^3 \times S^3 \subset S^7`$ & the `8D → 16D` Wall
+
+### 3.1 Compact Planetary 6DoF Bi-Rotor on the 6D Octonionic Clifford Hinge
+Doubling $\mathbb{H}(\mu_1)$ with modulus $\mu_2$ yields the 8D parametric octonion algebra $\mathbb{O}(\mu_1, \mu_2)$ with quadratic norm $N_{\mu_1,\mu_2}(a, b) = N_{\mu_1}(a) + \mu_2 N_{\mu_1}(b)$. By our **Universal $2^{k+1}$-D Clifford Hinge Theorem** (`HigherCliffordHinge2PowK.lean`, `HigherCliffordS3xS3HingeOnS7.lean`), on the unit 7-sphere $S^7 = \{N_{1,1}(a,b) = 1\}$:
+
+$$N_{1,\cos\vartheta}(a, b) = \cos^2(\vartheta / 2) \iff N_1(a) = \tfrac{1}{2} \;\wedge\; N_1(b) = \tfrac{1}{2} \iff (a, b) \in S^7 \cap \{N_{1,-1} = 0\}.$$
+
+Given a rigid 6DoF pose with Cayley-Gibbs vector $g \in \mathbb{R}^3$ and translation $t \in \mathbb{R}^3$ at characteristic horizon scale $L > 0$, we map both halves onto $S^3$ via the zero-trigonometry Cayley chart $\mathcal{C}_3(v) = \frac{1}{1+\|v\|^2}(1-\|v\|^2,\; 2v) \in S^3$ (`Coupled6DoFRotorKinematicsS3xS3.lean`):
+
+$$\Psi(g, t) = \frac{1}{\sqrt{2}}\Bigl(\mathcal{C}_3(g),\;\; \mathcal{C}_3\!\bigl(\tfrac{t}{2L}\bigr)\Bigr) \in S^3(1/\sqrt{2}) \times S^3(1/\sqrt{2}) \subset S^7.$$
+
+- **Exact Unit Norm & Zero Drift:** Unlike dual quaternions where $\|q_d\|^2 = \frac{1}{4}\|t\|^2 \to \infty$, $\Psi$ satisfies $N_{1,1}(\Psi) = \frac{1}{2}(1 + 1) = 1$ and $N_{1,-1}(\Psi) = 0$ identically at **every** spatial scale $t \in \mathbb{R}^3$, admitting uniform 8D Newton–Schulz sphere polish $x \leftarrow \frac{1}{2}(3 - N_{1,1}(x))x$.
+- **Exact Stereographic Recovery & IEEE-754 Conditioning:** Over $\mathbb{R}$, $t$ is recovered exactly via $\hat{t} = \frac{2L}{1 + q_{t,w}}\,\mathbf{q}_{t,\mathrm{vec}}$ (`q_t = \sqrt{2}\,b`). In `FP32`, the stereographic condition number $\kappa(t/L) = 1 + \frac{\|t\|^2}{4L^2}$ keeps relative translation error `< 8.7e-8` across $\|t\| \le 10L$ (e.g., `6.25 cm` accuracy across `1,000 km` at $L = 1,000\text{ km}$).
+
+### 3.2 Why Compact Algebraic Kinematics Stops at Dimension 8 (`k = 2 → 3 → 4` Theorem)
+Why lift 3D (`4D` $\mathbb{H}$) to 6DoF (`8D` $\mathbb{O}$), and why not continue naively to `16D` sedenions $\mathbb{S}$? Theorem `cayley_dickson_phase_transition_classification` (`VariationalAndDimensionalPhaseTransition.lean`) establishes the exact three-stage algebraic boundary:
+1. **`k = 2` (`4D` Quaternions $\mathbb{H}$):** Non-commutative, globally associative $(xy)z = x(yz)$, normed division.
+2. **`k = 3` (`8D` Octonions $\mathbb{O}$ — Maximal Bilinear Cancellation Apex):** Non-associative ($[e_1, e_2, e_4] = +2e_7 \neq 0$), **yet** Moufang right-alternativity $(xy)\bar{y} = N(y)x$ guarantees universal **bilinear dipolar right-cancellation** for all $x, y \in \mathbb{O}(\mu_1,\mu_2)$:
+   $$(x * y) * \mathrm{inv}_\varepsilon(y) + r_\varepsilon(N(y))\,x = x.$$
+3. **`k = 4` (`16D` Sedenions $\mathbb{S}$ — Zero-Divisor Obstruction):** Even in strictly Euclidean signature, explicit Moreno zero divisors [8] $U = e_1 + e_{10}$ and $V = e_4 - e_{15}$ ($N(U)=N(V)=2$) satisfy $U * V = 0$, forcing a strictly positive bilinear cancellation defect for **every** $\varepsilon > 0$:
+   $$\bigl\|U - \bigl[(U * V) * \mathrm{inv}_\varepsilon(V) + r_\varepsilon(N(V))\,U\bigr]\bigr\|^2 = \frac{32}{(4 + \varepsilon^2)^2} > 0,$$
+   even though univariate self-inversion $V * \mathrm{inv}_\varepsilon(V) + r_\varepsilon(N(V))\cdot 1 = 1$ survives for all $k \in \mathbb{N}$.
+
+---
+
+## 4. Empirical CPU SIMD & Hardware Vulkan GPU Benchmarks
+
+All benchmarks are reproducible from source (`docs/BENCHMARK_PROTOCOL.md`, `06_dipolar_gpu_shaders/benchmarks/bench_vulkan_gpu_compute.cpp`) using monotonic `steady_clock` (CPU: `AMD Ryzen 7 7700X`, GCC `15.2 -O3 -march=native`) and hardware GPU timestamp queries `vkCmdWriteTimestamp` (GPU: discrete `NVIDIA GeForce RTX 5060 Ti`, Vulkan `1.4.341`, `25` timed trials after boost-clock warmup across `16,777,216` `vec4` threads = `256 MB` VRAM per SSBO):
+
+| Platform & Kinematic / Geometric Workload | Classical Baseline | Baseline Latency | Dipolar Zero-Trig Kernel | Measured Speedup & Safety |
+| :--- | :--- | ---: | ---: | :--- |
+| **CPU (1T, 20M): Mixed Null-Cone Inversion (`50%`)** | Guarded `if (\|N\| < eps)` | `75.21 ms` | **`11.94 ms`** | **`6.30×`** (`1.02×` at `0%` clean; `0 NaN`) |
+| **CPU (16T, 2.0M): 5-Joint Full-Chain 3D IK** | Melax Half-Vector CCD (`sqrt`) | `2.47 ms` | **`1.88 ms`** | **`1.31×`** (`1,062.9 M/s`, `0/10⁵ NaN` at $`180^\circ`$) |
+| **CPU (16T, 4.0M): 4-Bone Vertex Skinning** | Guarded `NLERP-sqrt` | `6.75 ms` | **`5.06 ms`** | **`1.33×`** iso-functional (`100%` $`180^\circ`$ twist radius) |
+| **CPU (1T, 10M): Planetary 6DoF (`\|t\| ≤ 1,000 km`)** | Unit-$`q_r`$ Trig+`sqrt` Dual Quat | `122.7 ms` | **`49.7 ms`** | **`2.47×`** (`201.4 Mpose/s`, `< 8.7e-8` `FP32` err) |
+| **GPU Vulkan (`1.074G` ops): Light-Cone Inv (`25%` null)** | Multi-Regime Guarded Warp | `5.249 ms` | **`1.621 ms`** | **`3.24×`** (`662.4 Ginv/s`, `1.75×` at `0%`, `0 NaN`) |
+| **GPU Vulkan (`1.074G` ops): 3D Skeletal Rotor Blend** | SFU `SLERP` (`acos`/`sin`/`rsqrt`) | `6.516 ms` | **`3.628 ms`** | **`1.80×`** (**`295.93 Gblend/s`** vs. `164.80 Gblend/s`) |
+| **GPU Vulkan (`1.074G` ops): Planetary 6DoF Bi-Rotor** | Trig+`sqrt` Dual Quat `SE(3)` | `5.235 ms` | **`3.607 ms`** | **`1.45×`** (**`297.71 Gpose/s`** vs. `205.11 Gpose/s`) |
+| **GPU Vulkan (`4.19M` vecs): 8D $`E_8`$ Quantization** | 240-Root Shell Search | `3.993 ms` | **`0.339 ms`** | **`11.78×`** (**`12.37 Gvec/s`**, `-13.98%` MSE vs. $`\mathbb{Z}^8`$) |
+
+![Figure 2: Branchless Trade-Off & Throughput Summary](figures/fig2_branchless_tradeoff_benchmarks.svg)
+
+---
+
+## 5. Summary of Machine-Verified Lean 4 Modules (`0 sorry`)
+
+| Repository & Scope | Key Kinematic & Algebraic Modules | Principal Certified Theorems |
+| :--- | :--- | :--- |
+| **`dipolar-geometry`** (`10` modules) | `VariationalAndDimensionalPhaseTransition`, `HigherCliffordHinge2PowK`, `CayleyRotorAndNewtonPolishGeneral` | Unique variational minimizer $\mathcal{J}_\varepsilon$, universal $2^{k+1}$-D Clifford Hinge, Newton–Schulz contraction, and `k = 2 → 3 → 4` phase transition |
+| **`dipolar-coquaternion-geometry`** (`16` modules) | `PhaseModulatedQuaternionAlgebra`, `BranchlessRotorKinematicsNoWrapNoGimbal`, `DipolarInverseKinematicsZeroTrig` | Associative $\mathbb{H}(\mu)$ norm law, `sqrt`-free dipolar sandwich $R_{\mu,\varepsilon}$, strictly positive $180^\circ$ IK scalar $w_\Delta \ge \gamma^2 > 0$, exact alignment $q_\Delta u \bar{q}_\Delta = N_1 v$ |
+| **`dipolar-octonion-geometry`** (`16` modules) | `DipolarOctonionLightConeRegularizer`, `Coupled6DoFRotorKinematicsS3xS3`, `Sedenion16DZeroDivisorsAndDipolarResolution` | Non-associative Moufang dipolar cancellation, zero-drift 6DoF bi-rotor on $S^3\times S^3 \subset S^7$, exact stereographic decode, and 16D Moreno shield |
+
+---
+
+## References
+
+1. **Hamilton, W. R. (1844).** "On quaternions; or on a new system of imaginaries in algebra." *Phil. Mag.*, 25(163), 10–13.
+2. **Cockle, J. (1849).** "On systems of algebra involving more than one imaginary." *Phil. Mag.*, 35(238), 434–437.
+3. **Clifford, W. K. (1873).** "Preliminary sketch of biquaternions." *Proc. London Math. Soc.*, 4, 381–395.
+4. **Hurwitz, A. (1898).** "Über die Composition der quadratischen Formen von beliebig vielen Variabeln." *Nachr. Ges. Wiss. Göttingen*, 309–316.
+5. **Moufang, R. (1935).** "Zur Struktur von Alternativkörpern." *Math. Ann.*, 110, 416–430.
+6. **Shoemake, K. (1985).** "Animating rotation with quaternion curves." *Proc. ACM SIGGRAPH*, 19(3), 245–254.
+7. **Tikhonov, A. N. & Arsenin, V. Y. (1977).** *Solutions of Ill-Posed Problems*. Winston / Wiley.
+8. **Moreno, G. (1998).** "The zero divisors of the Cayley–Dickson algebras over the real numbers." *Bol. Soc. Mat. Mexicana*, 4(1), 13–28.
+9. **Kavan, L., Collins, S., Žára, J., & O'Sullivan, C. (2008).** "Geometric skinning with approximate dual quaternion blending." *ACM Trans. Graph.*, 27(4), 1–23.
+10. **Selig, J. M. (2005).** *Geometric Fundamentals of Robotics* (2nd ed.). Springer.
+11. **Aristidou, A. & Lasenby, J. (2011).** "FABRIK: A fast, iterative solver for the inverse kinematics problem." *Graph. Models*, 73(5), 243–260.
+12. **Conway, J. H. & Sloane, N. J. A. (1999).** *Sphere Packings, Lattices and Groups* (3rd ed.). Springer.
+13. **Higham, N. J. (2008).** *Functions of Matrices: Theory and Computation*. SIAM.
+14. **de Moura, L. & Ullrich, S. (2021).** "The Lean 4 theorem prover and programming language." *Proc. CADE-28*, LNAI 12699, 625–635.

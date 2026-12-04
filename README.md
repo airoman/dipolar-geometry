@@ -3,15 +3,17 @@
 [![Lean 4 CI](https://github.com/airoman/dipolar-geometry/actions/workflows/lean_ci.yml/badge.svg)](.github/workflows/lean_ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24741433.svg)](https://doi.org/10.5281/zenodo.24741433)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(10_modules,_6,392_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-0-sorry)
+[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0_Mathlib4_(10_modules,_6,610_jobs,_0_sorry)-success)](#formal-verification-in-lean-4-10-modules-autoimplicit--false-0-sorry)
 
-### *Foundational Monograph & Computational Kernels: Phase-Modulated 2ᵏ-Dimensional Cayley–Dickson Algebras, Universal Clifford Hinges, and Branchless Regularization of Analytic, Kinematic, and Non-Associative Singularities*
+### *Foundational Monograph, Zero-Trig 3D/6DoF Kinematics & GPU/SIMD Kernels: Phase-Modulated 2ᵏ-Dimensional Cayley–Dickson Algebras, Universal Clifford Hinges, and Branchless Regularization of Analytic, Kinematic, and Non-Associative Singularities*
 
 **Papers (Full Publication Manuscripts + Local PDFs + Markdown Previews + Clean TeXLive Source Bundles):**
 1. **Paper 1 (Pure Mathematical & Formal Foundations — `math.RA` / `math.DG` / `cs.LO`):**  
    [`DIPOLAR_GEOMETRY_FOUNDATIONS.pdf`](papers/DIPOLAR_GEOMETRY_FOUNDATIONS.pdf) · [`DIPOLAR_GEOMETRY_FOUNDATIONS.md`](papers/DIPOLAR_GEOMETRY_FOUNDATIONS.md) · [`DIPOLAR_GEOMETRY_FOUNDATIONS.tex`](papers/DIPOLAR_GEOMETRY_FOUNDATIONS.tex) · [TeXLive Bundle (`.tar.gz`)](papers/dipolar_geometry_foundations_source.tar.gz)
-2. **Paper 2 (Computational Kernels, GPU, IK, 6DoF & E₈ AI — `cs.NA` / `cs.GR` / `cs.MS`):**  
+2. **Paper 2 (Computational Kernels, Vulkan GPU, IK, 6DoF & E₈ AI — `cs.NA` / `cs.GR` / `cs.MS`):**  
    [`DIPOLAR_COMPUTATIONAL_KERNELS.pdf`](papers/DIPOLAR_COMPUTATIONAL_KERNELS.pdf) · [`DIPOLAR_COMPUTATIONAL_KERNELS.md`](papers/DIPOLAR_COMPUTATIONAL_KERNELS.md) · [`DIPOLAR_COMPUTATIONAL_KERNELS.tex`](papers/DIPOLAR_COMPUTATIONAL_KERNELS.tex) · [TeXLive Bundle (`.tar.gz`)](papers/dipolar_computational_kernels_source.tar.gz)
+3. **Paper 3 (Focused 3D-to-6DoF Kinematics & `8D` Algebraic Ceiling — `cs.GR` / `cs.RO` / `math.MG`):**  
+   [`ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.pdf`](papers/ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.pdf) · [`ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.md`](papers/ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.md) · [`ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.tex`](papers/ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.tex) · [TeXLive Bundle (`.tar.gz`)](papers/zero_trig_3d_6dof_dipolar_kinematics_source.tar.gz)
 
 ---
 
@@ -30,29 +32,39 @@
 
 **How to read this coupled telemetry ([HD MP4](figures/animations/02_simd_branchless_vs_if_misprediction.mp4) · [`benchmarks/bench_branchless_tradeoffs.cpp`](benchmarks/bench_branchless_tradeoffs.cpp)):**
 - **Panel 1 (Left — 8-Wide SIMD / GPU Warp Lanes):** Sweeps the near-null lane count from `0/8` (`0%` clean) to `4/8` (`50%` mixed). Under `if (|N| < eps)`, stalling lanes serialize the warp (`STALL!` / `WAIT`), directly driving the runtime arrow (`Drives Time →`) into Panel 2; under branchless `N / (N² + ε²)`, all 8 lanes execute `1 FMA + 1 DIV` in lockstep (`0 / 20M NaN`).
-- **Panel 2 (Right — Resulting 20M-Element Execution Time):** 11-trial `steady_clock` medians on AMD Ryzen 7 7700X (GCC 15.2 `-O3 -march=native`): **`1.02×` (`12.19 ms` vs. `12.49 ms`)** on clean workloads (`0%` null), **`2.03×`** at `10%` unpredictable near-nulls, **`3.82×`** at `25%`, and **`6.30×` faster** (`11.94 ms` flat vs. `75.21 ms`) at `50%` unpredictable near-nulls (`max rel. err = 9.91e-8`, `0 NaN`).
+- **Panel 2 (Right — Resulting CPU SIMD & Physical Vulkan GPU Execution Time):**
+  - **CPU SIMD (`AMD Ryzen 7 7700X`, GCC 15.2 `-O3 -march=native`, `20M` elements):** **`1.02×`** (`12.19 ms` vs. `12.49 ms`) on clean workloads (`0%` null), **`2.03×`** at `10%`, **`3.82×`** at `25%`, and **`6.30×` faster** (`11.94 ms` flat vs. `75.21 ms`) at `50%` unpredictable near-nulls (`max rel. err = 9.91e-8`, `0 NaN`).
+  - **Discrete GPU Compute (`NVIDIA GeForce RTX 5060 Ti`, Vulkan `1.4` `vkCmdWriteTimestamp`, `16.78M` threads):** **`3.24×`** mixed light-cone speedup (`1.621 ms` / `662.4 Ginv/s` vs. `5.249 ms` at `25%` near-null), **`1.80×`** 3D rotor speedup (`295.93 Gblend/s` vs. SFU `SLERP`), **`1.45×`** planetary 6DoF bi-rotor speedup (`297.71 Gpose/s`), and **`11.78×`** `O(8)` $`E_8`$ quantization speedup (`12.37 Gvec/s`, `0.339 ms` vs. `3.993 ms`).
 
 > [!NOTE]
 > **Classical Foundations vs. Variational, Dimensional & Systems Synthesis:**
-> In 1D real analysis, the scalar kernel $`s_\varepsilon(x) = \frac{x}{x^2+\varepsilon^2} = \Re\bigl(\frac{1}{x+i\varepsilon}\bigr) = \frac{d}{dx}\bigl(\frac{1}{2}\ln(x^2+\varepsilon^2)\bigr)`$ is the classical **Cauchy resolvent real part / rank-1 Tikhonov pseudoinverse** ($\lambda = \varepsilon^2$, Tikhonov 1943), and composition-algebra norm laws rest on Brahmagupta, Cockle, Degen, Zorn, Hurwitz, and Cayley–Dickson. The contribution of `dipolar-geometry` is **structural classification, formal verification, and branchless systems engineering**:
+> In 1D real analysis, the scalar kernel $`s_\varepsilon(x) = \frac{x}{x^2+\varepsilon^2} = \Re\bigl(\frac{1}{x+i\varepsilon}\bigr) = \frac{d}{dx}\bigl(\frac{1}{2}\ln(x^2+\varepsilon^2)\bigr)`$ is the classical **Cauchy resolvent real part / rank-1 Tikhonov pseudoinverse** ($\lambda = \varepsilon^2$, Tikhonov 1943), and composition-algebra norm laws rest on Brahmagupta, Cockle, Degen, Zorn, Hurwitz, and Cayley–Dickson. The contribution of `dipolar-geometry` is **structural classification, formal verification, and branchless GPU/kinematic systems engineering**:
 > 1. **Variational Uniqueness & `k = 2 → 3 → 4` Phase-Transition Theorem (`Module 8`):** Proves inside a single inductive `CD k` tower (`0 sorry`) that $`s_\varepsilon(N)`$ is the **unique global minimizer** of $`\mathcal{J}_\varepsilon(N,s) = (Ns-1)^2 + \varepsilon^2 s^2`$ with minimum $`r_\varepsilon(N)`$, and establishes **8D Octonions (`k = 3`)** as the **unique dimension in the $`2^k`$ tower** where non-associativity ($`[e_1,e_2,e_4]\neq 0`$) coexists with universal bilinear dipolar right-cancellation $`(xy)\mathrm{inv}_\varepsilon(y) + r_\varepsilon(N(y))x = x`$—proving a sharp **16D Sedenion Obstruction (`k = 4`)** where bilinear cancellation strictly fails for **every** $`\varepsilon > 0`$ with exact defect norm $`32 / (4 + \varepsilon^2)^2 > 0`$ even though univariate self-inversion survives for all $`k \in \mathbb{N}`$!
 > 2. **Inductive $`2^k`$-D Hinges & IEEE-754 Error Laws (`Modules 1–7`):** Machine-checks $`x\bar{x}=N(x)1`$ and the universal $`2^{k+1}`$-D Clifford Hinge for all $`k \in \mathbb{N}`$, explicit IEEE-754 $\varepsilon$-selection rules, and composite $`m\cdot 2^k`$-D tensor bounds.
-> 3. **Cross-Domain Synthesis (`01`–`09`):** Unifies 240-root $`E_8`$ light-cone stratification (`24 + 192 + 24`), `2×2`/`3×3` Hankel masking vs. amplification (`04`), complex Hilbert commuting (`≤ 2`) vs. Tsirelson (`≤ 2√2`) operator bounds (`03`), and lockstep SIMD/GPU kernels (`08`, `09`).
+> 3. **Core Geometric, Kinematic & GPU Systems Synthesis (`06`, `08`, `09`):** Unifies zero-trig 3D inverse kinematics and volume-preserving skeletal skinning on $`\mathbb{H}(\mu)`$ (`08`), compact planetary 6DoF bi-rotors on $`S^3\times S^3 \subset S^7`$ and `O(8)` 240-root $`E_8`$ light-cone quantization (`24 + 192 + 24`, `09`), and hardware-benchmarked Vulkan/GLSL/HLSL/WGSL/CUDA kernels (`06`).
 
 ---
 
-## Verified Companion Repositories (Formal Appendices, `0 sorry`)
+## Core Geometric, Kinematic & GPU Series (`0 sorry` in Lean 4)
 
-| Repository | Dimension & Domain | Key Certified Contributions |
+For readers in **3D graphics, robotics, simulation, geometric AI, and GPU computing**, the core engineering & algebraic program is self-contained in the four primary repositories below:
+
+| Core Repository | Dimension & Domain | Key Certified & Measured Contributions |
 | :--- | :--- | :--- |
-| **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(This Repo)* | **2ᵏ-D & m·2ᵏ-D Tower** | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, **variational uniqueness & `k=2→3→4` phase-transition classification** (`10` Lean 4 modules) + 20M SIMD crossover (`1.02×` clean to `6.30×` mixed) |
-| **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** | **1D to 2D Analytic** | Classical poles $`1/0, 0/0, \infty - \infty`$, Sokhotski–Plemelj resolvents & UV cutoffs (`16` Lean 4 modules, DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) |
-| **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** | **GPU Compute & Graphics** | Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute headers & WebGL2 playground (`200,009` edge cases, `0 NaN`) |
-| **[`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry)** | **4D `ℍ(μ)`** | $`\mathbb{T}^2 \subset S^3`$ Clifford Hinge, zero-trig 3D IK (`1.31×` vs. Melax), 4-bone skinning (`1.33×` iso-func.), GLSL/HLSL/WGSL/CUDA (`16` Lean 4 modules, DOI [`10.5281/zenodo.24741396`](https://doi.org/10.5281/zenodo.24741396)) |
-| **[`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry)** | **8D to 16D `𝕆, 𝕊`** | $`S^3 \times S^3 \subset S^7`$, `192/240` $`E_8`$ split light-cone (`-13.98%` MSE at `16.84 Mvec/s`), compact 6DoF (`201.4 Mpose/s`, `2.47×`), 16D Moreno shield (`16` Lean 4 modules, DOI [`10.5281/zenodo.24741412`](https://doi.org/10.5281/zenodo.24741412)) |
-| **[`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra)** | **2D Temporal** | Bidirectional past-future algebraic flows & Hankel masking vs. amplification (`11` Lean 4 modules, DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811)) |
-| **[`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry)** | **Quantum `ℂⁿ & 𝕋²⊂S³`** | Complex Hilbert Born law, universal operator Tsirelson bound (`≤ 2√2`), Pauli `ℂ²⊗ℂ²` Bell saturation, & `U(2)` marginal no-signaling (`9` Lean 4 modules, DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898)) |
-| **[`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry)** | **Analytic `ζ(s)`** | Critical-line dipolar phase geometry & spectral identities (`42` Lean 4 modules, DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170)) |
+| **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(This Repo)* | **2ᵏ-D & m·2ᵏ-D Tower** | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, **variational uniqueness & `k=2→3→4` phase-transition classification** (`10` Lean 4 modules) + CPU/GPU crossover (`6.30×` CPU, `3.24×` Vulkan GPU) |
+| **[`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry)** | **4D `ℍ(μ)` Kinematics** | $`\mathbb{T}^2 \subset S^3`$ Clifford Hinge, zero-trig 3D IK (`1.31×` CPU vs. Melax), 4-bone skinning (`1.33×` CPU, **`1.80×` Vulkan GPU** at `295.9 Gblend/s`, `16` Lean 4 modules, DOI [`10.5281/zenodo.24741396`](https://doi.org/10.5281/zenodo.24741396)) |
+| **[`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry)** | **8D–16D `𝕆, 𝕊` 6DoF & E₈** | $`S^3 \times S^3 \subset S^7`$ compact 6DoF (`2.47×` CPU, **`1.45×` Vulkan GPU** at `297.7 Gpose/s`), `192/240` $`E_8`$ light-cone (`-13.98%` MSE, `5.24×` CPU / **`11.78×` Vulkan GPU** at `12.37 Gvec/s`), 16D Moreno shield (`16` Lean 4 modules, DOI [`10.5281/zenodo.24741412`](https://doi.org/10.5281/zenodo.24741412)) |
+| **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** | **GPU Compute & Graphics** | Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute headers, WebGL2 playground (`200,009` edge cases, `0 NaN`), & Vulkan `1.4` `vkCmdWriteTimestamp` benchmark |
+| **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** | **1D–2D Analytic Core** | Classical poles $`1/0, 0/0, \infty - \infty`$, Cauchy–Riemann harmonicity, & UV cutoffs (`16` Lean 4 modules, DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) |
+
+<details>
+<summary><b>Standalone Mathematical Formalization Appendices (Pure Analysis, Moment Algebras & Hilbert Spaces in Lean 4)</b></summary>
+
+The following standalone Lean 4 + Mathlib4 formalization archives verify independent pure-mathematics and operator-algebra domains on the same Clifford Torus $`\mathbb{T}^2 \subset S^3`$ geometry, kept separate from the core kinematic/GPU track above:
+- [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) (`11` Lean 4 modules, DOI [`10.5281/zenodo.24639811`](https://doi.org/10.5281/zenodo.24639811)) — Bidirectional hyperbolic flows & `2×2` masking vs. `3×3` Hankel moment amplification.
+- [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) (`42` Lean 4 modules, DOI [`10.5281/zenodo.24556170`](https://doi.org/10.5281/zenodo.24556170)) — Critical-strip rational interval certificates, outer half-plane closure, and Lax–Phillips scattering equivalence.
+- [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) (`9` Lean 4 modules, DOI [`10.5281/zenodo.24639898`](https://doi.org/10.5281/zenodo.24639898)) — Finite-dimensional complex Hilbert `ℂⁿ` Born expansion, commuting (`≤ 2`) vs. Tsirelson (`≤ 2√2`) operator bounds, and `U(2)` marginal invariance.
+</details>
 
 ---
 

@@ -16,6 +16,7 @@ FORBIDDEN = ["ar" + "xiv", "morfo" + "fase", "morpho" + "phase", "ga" + "ia"]
 PAPERS = [
     ("DIPOLAR_GEOMETRY_FOUNDATIONS.tex", "dipolar_geometry_foundations_source.tar.gz"),
     ("DIPOLAR_COMPUTATIONAL_KERNELS.tex", "dipolar_computational_kernels_source.tar.gz"),
+    ("ZERO_TRIG_3D_6DOF_DIPOLAR_KINEMATICS.tex", "zero_trig_3d_6dof_dipolar_kinematics_source.tar.gz"),
 ]
 
 

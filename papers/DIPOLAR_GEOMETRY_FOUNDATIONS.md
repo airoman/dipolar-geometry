@@ -147,16 +147,15 @@ In `VariationalAndDimensionalPhaseTransition.lean`, we prove two unifying struct
 | 9 | `SymbolicEmittedCertificates.lean` | AST-emitted Tikhonov identities & `HasDerivAt` log-potential potential law |
 | 10 | `FoundationalSynthesis.lean` | `dipolar_geometry_foundational_synthesis` + per-theorem `#guard_msgs` axiom lock |
 
-| Companion Repository | Dimension & Scope | Key Certified Contributions |
+| Core Geometric, Kinematic & GPU Repository | Dimension & Scope | Key Certified & Measured Contributions |
 | :--- | :--- | :--- |
-| [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) *(This Repo)* | 2ᵏ-D & m·2ᵏ-D | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, $`k=2\to 3\to 4`$ classification (10 modules) |
-| [`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution) | 1D to 2D ($`\mathbb{R}, \mathbb{C}`$) | Classical poles $`1/0, 0/0, \infty-\infty`$, Sokhotski–Plemelj & UV cutoffs (16 modules) |
-| [`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders) | GPU Compute | Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute primitives (`200,009` inputs, `0 NaN`) |
-| [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry) | 4D $`\mathbb{H}(\mu)`$ | $`\mathbb{T}^2 \subset S^3`$ hinge, zero-trig 3D IK (`1.31×`) & skinning (`1.33×`), $`\mathrm{SL}(2,\mathbb{R})`$ Iwasawa (16 modules) |
-| [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry) | 8D to 16D $`\mathbb{O}, \mathbb{S}`$ | $`S^3\times S^3 \subset S^7`$, `192/240` $`E_8`$ null cone (`5.24×`), 6DoF (`2.47×`), Moreno 16D (16 modules) |
-| [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) | 2D Temporal | Bidirectional past-future algebraic flows & `2×2`/`3×3` Hankel masking vs. amplification (11 modules) |
-| [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) | Quantum $`\mathbb{C}^n`$ & $`\mathbb{T}^2 \subset S^3`$ | Hilbert Born law, commuting (`≤ 2`) vs. Tsirelson (`≤ 2√2`) & `U(2)` marginals (9 modules) |
-| [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) | Analytic $`\zeta(s)`$ | Critical-line dipolar phase geometry & spectral identities (42 modules) |
+| [`dipolar-geometry`](https://github.com/airoman/dipolar-geometry) *(This Repo)* | 2ᵏ-D & m·2ᵏ-D | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, $`k=2\to 3\to 4`$ classification (10 modules; `6.30×` CPU / `3.24×` GPU) |
+| [`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry) | 4D $`\mathbb{H}(\mu)`$ | $`\mathbb{T}^2 \subset S^3`$ hinge, zero-trig 3D IK (`1.31×` CPU) & skinning (`1.33×` CPU, `1.80×` Vulkan GPU, 16 modules) |
+| [`dipolar-octonion-geometry`](https://github.com/airoman/dipolar-octonion-geometry) | 8D to 16D $`\mathbb{O}, \mathbb{S}`$ | $`S^3\times S^3 \subset S^7`$ 6DoF (`2.47×` CPU, `1.45×` GPU), `192/240` $`E_8`$ (`5.24×` CPU, `11.78×` GPU), Moreno 16D (16 modules) |
+| [`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders) | GPU Compute | Branchless GLSL / HLSL / WGSL / CUDA / Unity headers (`0 NaN`) & `RTX 5060 Ti` Vulkan `1.4` compute benchmark |
+| [`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution) | 1D to 2D ($`\mathbb{R}, \mathbb{C}`$) | Classical poles $`1/0, 0/0, \infty-\infty`$, Cauchy–Riemann harmonicity & UV cutoffs (16 modules) |
+
+*(Standalone pure-mathematics formalization appendices on $`\mathbb{T}^2 \subset S^3`$, independent of the kinematic/GPU track: [`dipolar-past-future-algebra`](https://github.com/airoman/dipolar-past-future-algebra) [11 modules], [`riemann-dipolar-geometry`](https://github.com/airoman/riemann-dipolar-geometry) [42 modules], and [`double-slit-phase-geometry`](https://github.com/airoman/double-slit-phase-geometry) [9 Hilbert-space modules].)*
 
 ---
 

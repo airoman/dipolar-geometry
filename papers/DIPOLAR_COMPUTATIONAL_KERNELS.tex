@@ -143,19 +143,24 @@ Scientific rigor requires stating clearly where Tikhonov--Dipolar substitution i
 \begin{table}[t]
 \centering
 \small
-\caption{Measured Multi-Trial Performance and Numerical Safety Summary Across the Dipolar Kernel Suite (AMD Ryzen~7 7700X, GCC~15.2.0 \texttt{-O3 -march=native}, \texttt{steady\_clock} medians).}
+\caption{Measured Multi-Trial Performance and Numerical Safety Summary Across CPU SIMD (\texttt{AMD Ryzen~7 7700X}, GCC~15.2) and Hardware Vulkan~1.4 GPU Compute (\texttt{NVIDIA GeForce RTX 5060 Ti}, \texttt{vkCmdWriteTimestamp}).}
 \label{tab:tradeoff}
 \begin{tabular}{@{}llrrl@{}}
 \toprule
 \textbf{Workload \& Scale} & \textbf{Conventional Baseline} & \textbf{Baseline} & \textbf{Dipolar Kernel} & \textbf{Speedup \& Numerical Safety}\\
 \midrule
-20M Clean Inversion ($0\%$ null) & Guarded \texttt{if (|N|<eps)} & $12.49\text{ ms}$ & $\mathbf{12.19\text{ ms}}$ & $\mathbf{1.02\times}$ (parity, $9.91\times 10^{-8}$ rel.\ err)\\
-20M Mixed Inversion ($50\%$ null) & Guarded \texttt{if (|N|<eps)} & $75.21\text{ ms}$ & $\mathbf{11.94\text{ ms}}$ & $\mathbf{6.30\times}$ ($0$ mispred., $0$ \texttt{NaN})\\
-6.4M Skeletal Pose Blending & \texttt{SLERP} / NLERP-\texttt{sqrt} & $15.15 / 7.88\text{ ms}$ & $\mathbf{7.94\text{ ms}}$ & $\mathbf{1.91\times}$ vs.\ SLERP ($0.99\times$ NLERP)\\
-2.0M Full-Chain 3D IK Steps & Melax CCD (\texttt{sqrt} + guard) & $2.47\text{ ms}$ & $\mathbf{1.88\text{ ms}}$ & $\mathbf{1.31\times}$ ($0/10^5$ \texttt{NaN} at $180^\circ$)\\
-4.0M 4-Bone Vertex Skinning & Guarded NLERP-\texttt{sqrt} & $6.75\text{ ms}$ & $\mathbf{5.06\text{ ms}}$ & $\mathbf{1.33\times}$ iso-func.\ ($100\%$ $180^\circ$ radius)\\
-10M Planetary 6DoF ($\|t\|\le 10^3\text{ km}$) & Unit-$q_r$ Dual Quat $\mathrm{SE}(3)$ & $0.1227\text{ s}$ & $\mathbf{0.0497\text{ s}}$ & $\mathbf{2.47\times}$ ($< 9\times 10^{-8}$ \texttt{FP32} err, $\|t\|\le 10L$)\\
-10M 8D $E_8$ Quantization & 241-Root Codebook ($\Z^8$: $12.4\text{ ms}$) & $3.1127\text{ s}$ & $\mathbf{0.5939\text{ s}}$ & $\mathbf{5.24\times}$ vs.\ LUT ($-13.98\%$ MSE vs.\ $\Z^8$)\\
+CPU 20M Clean Inv ($0\%$ null) & Guarded \texttt{if (|N|<eps)} & $12.49\text{ ms}$ & $\mathbf{12.19\text{ ms}}$ & $\mathbf{1.02\times}$ (parity, $9.91\times 10^{-8}$ rel.\ err)\\
+CPU 20M Mixed Inv ($50\%$ null) & Guarded \texttt{if (|N|<eps)} & $75.21\text{ ms}$ & $\mathbf{11.94\text{ ms}}$ & $\mathbf{6.30\times}$ ($0$ mispred., $0$ \texttt{NaN})\\
+CPU 6.4M Skeletal Pose Blending & \texttt{SLERP} / NLERP-\texttt{sqrt} & $15.15 / 7.88\text{ ms}$ & $\mathbf{7.94\text{ ms}}$ & $\mathbf{1.91\times}$ vs.\ SLERP ($0.99\times$ NLERP)\\
+CPU 2.0M Full-Chain 3D IK Steps & Melax CCD (\texttt{sqrt} + guard) & $2.47\text{ ms}$ & $\mathbf{1.88\text{ ms}}$ & $\mathbf{1.31\times}$ ($0/10^5$ \texttt{NaN} at $180^\circ$)\\
+CPU 4.0M 4-Bone Vertex Skinning & Guarded NLERP-\texttt{sqrt} & $6.75\text{ ms}$ & $\mathbf{5.06\text{ ms}}$ & $\mathbf{1.33\times}$ iso-func.\ ($100\%$ $180^\circ$ radius)\\
+CPU 10M Planetary 6DoF ($\|t\|\le 10^3\text{ km}$) & Unit-$q_r$ Dual Quat $\mathrm{SE}(3)$ & $0.1227\text{ s}$ & $\mathbf{0.0497\text{ s}}$ & $\mathbf{2.47\times}$ ($< 9\times 10^{-8}$ \texttt{FP32} err, $\|t\|\le 10L$)\\
+CPU 10M 8D $E_8$ Quantization & 241-Root Codebook ($\Z^8$: $12.4\text{ ms}$) & $3.1127\text{ s}$ & $\mathbf{0.5939\text{ s}}$ & $\mathbf{5.24\times}$ vs.\ LUT ($-13.98\%$ MSE vs.\ $\Z^8$)\\
+\midrule
+GPU Vulkan ($1.074\mathrm{G}$): Inv ($25\%$ null) & Multi-Regime Guarded Warp & $5.249\text{ ms}$ & $\mathbf{1.621\text{ ms}}$ & $\mathbf{3.24\times}$ ($\mathbf{662.4\text{ Ginv/s}}$, $1.75\times$ at $0\%$)\\
+GPU Vulkan ($1.074\mathrm{G}$): 3D Rotor Blend & SFU \texttt{SLERP} (\texttt{acos}/\texttt{sin}) & $6.516\text{ ms}$ & $\mathbf{3.628\text{ ms}}$ & $\mathbf{1.80\times}$ ($\mathbf{295.93\text{ Gblend/s}}$, $0$ DIV/SQRT)\\
+GPU Vulkan ($1.074\mathrm{G}$): Planetary 6DoF & Trig+\texttt{sqrt} Dual Quat $\mathrm{SE}(3)$ & $5.235\text{ ms}$ & $\mathbf{3.607\text{ ms}}$ & $\mathbf{1.45\times}$ ($\mathbf{297.71\text{ Gpose/s}}$, $0$ \texttt{NaN})\\
+GPU Vulkan ($4.19\mathrm{M}$): 8D $E_8$ Quant. & 240-Root Shell Search & $3.993\text{ ms}$ & $\mathbf{0.339\text{ ms}}$ & $\mathbf{11.78\times}$ ($\mathbf{12.37\text{ Gvec/s}}$, $-13.98\%$ MSE)\\
 \bottomrule
 \end{tabular}
 \end{table}
