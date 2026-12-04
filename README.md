@@ -45,7 +45,7 @@
 
 | Repository | Dimension & Domain | Key Certified Contributions |
 | :--- | :--- | :--- |
-| **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(This Repo)* | **2ᵏ-D & m·2ᵏ-D Tower** | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, **variational uniqueness & `k=2→3→4` phase-transition classification** (`9` Lean 4 modules) + 20M SIMD crossover (`1.02×` clean to `6.30×` mixed) |
+| **[`dipolar-geometry`](https://github.com/airoman/dipolar-geometry)** *(This Repo)* | **2ᵏ-D & m·2ᵏ-D Tower** | Inductive $`x\bar{x}=N(x)1`$, 2ᵏ⁺¹-D Hinge, **variational uniqueness & `k=2→3→4` phase-transition classification** (`10` Lean 4 modules) + 20M SIMD crossover (`1.02×` clean to `6.30×` mixed) |
 | **[`dipolar-singularity-resolution`](https://github.com/airoman/dipolar-singularity-resolution)** | **1D to 2D Analytic** | Classical poles $`1/0, 0/0, \infty - \infty`$, Sokhotski–Plemelj resolvents & UV cutoffs (`16` Lean 4 modules, DOI [`10.5281/zenodo.24639842`](https://doi.org/10.5281/zenodo.24639842)) |
 | **[`dipolar-gpu-shaders`](https://github.com/airoman/dipolar-gpu-shaders)** | **GPU Compute & Graphics** | Branchless GLSL / HLSL / WGSL / CUDA / Unity Compute headers & WebGL2 playground (`200,009` edge cases, `0 NaN`) |
 | **[`dipolar-coquaternion-geometry`](https://github.com/airoman/dipolar-coquaternion-geometry)** | **4D `ℍ(μ)`** | $`\mathbb{T}^2 \subset S^3`$ Clifford Hinge, zero-trig 3D IK (`1.31×` vs. Melax), 4-bone skinning (`1.33×` iso-func.), GLSL/HLSL/WGSL/CUDA (`16` Lean 4 modules, DOI [`10.5281/zenodo.24741396`](https://doi.org/10.5281/zenodo.24741396)) |
