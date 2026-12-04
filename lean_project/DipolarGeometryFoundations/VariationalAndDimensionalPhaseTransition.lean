@@ -1,7 +1,7 @@
 import DipolarGeometryFoundations.CayleyDicksonArbitraryDim2PowK
 
 /-!
-# Module 9: Variational Uniqueness & Cayley–Dickson Dimensional Phase-Transition Classification
+# Module 8: Variational Uniqueness & Cayley–Dickson Dimensional Phase-Transition Classification
 
 Establishes two structural classification theorems that unify the `2^k`-dimensional tower:
 

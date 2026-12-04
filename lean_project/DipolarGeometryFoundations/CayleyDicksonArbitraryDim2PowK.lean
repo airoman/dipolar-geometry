@@ -1,7 +1,7 @@
 import DipolarGeometryFoundations.UniversalDipolarOperator
 
 /-!
-# Module 2: Arbitrary-Scale `2^k`-Dimensional Multipolar Cayley–Dickson Tower `CD μ k`
+# Module 4: Arbitrary-Scale `2^k`-Dimensional Multipolar Cayley–Dickson Tower `CD μ k`
 
 Constructs the inductive Cayley–Dickson algebra `CD k` of dimension `2^k` for **ALL `k : ℕ`**
 (`k=0`: `ℝ`, `k=1`: `ℂ(μ₀)`, `k=2`: `ℍ(μ₀,μ₁)`, `k=3`: `𝕆(μ₀,μ₁,μ₂)`, `k=4`: `𝕊(μ₀,μ₁,μ₂,μ₃)`,

@@ -6,11 +6,12 @@ import DipolarGeometryFoundations.HigherCliffordHinge2PowK
 import DipolarGeometryFoundations.ArbitraryEvenDimTensorIsometry
 import DipolarGeometryFoundations.CayleyRotorAndNewtonPolishGeneral
 import DipolarGeometryFoundations.VariationalAndDimensionalPhaseTransition
+import DipolarGeometryFoundations.SymbolicEmittedCertificates
 
 /-!
-# Module 9 (Synthesis): Grand Foundational Synthesis of Dipolar Geometry (`2^k`-D & `m · 2^k`-D)
+# Module 10 (Synthesis): Grand Foundational Synthesis of Dipolar Geometry (`2^k`-D & `m · 2^k`-D)
 
-Unites all 8 foundational & classification modules into a single kernel-verified master theorem
+Unites all 9 foundational, classification, and symbolic-certificate modules into a single kernel-verified master theorem
 `dipolar_geometry_foundational_synthesis` with `autoImplicit = false`, `0 sorry`,
 and compile-time `#guard_msgs` verification of the standard Lean 4 axiom footprint
 `[propext, Classical.choice, Quot.sound]`.

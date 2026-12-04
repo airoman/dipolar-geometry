@@ -15,7 +15,7 @@ In this computational engineering study, we evaluate **Branchless Dipolar Hyperc
 
 1. **Zero Clean-Path SIMD Overhead:** On clean non-singular workloads (`0%` null inputs, 11-trial `steady_clock` medians on Ryzen 7 7700X, GCC 15.2), $`N/(N^2+\varepsilon^2)`$ achieves **`1.02×` parity** (`12.19 ms` vs. `12.49 ms` guarded `if`, max far-field rel. err `9.91e-8`).
 2. **Branch-Misprediction Crossover (`1.15×` to `6.30×`):** Sweeping unpredictable near-null inputs maps the crossover at `1%` (`1.15×`), `10%` (`2.03×`), `25%` (`3.82×`), and `50%` (**`6.30×` speedup**, `11.94 ms` vs. `75.21 ms`, `0 NaN`s).
-3. **Production Graphics, 6DoF & AI Kernels (CPU SIMD + Hardware Vulkan GPU):** Coupled with 4D $`\mathbb{H}(\mu)`$ and 8D $`\mathbb{O}(\mu_1,\mu_2)`$, the zero-trigonometry kernels deliver **`1.91×`** CPU / **`1.80×`** GPU (`295.93 Gblend/s` on `RTX 5060 Ti` Vulkan) vs. transcendental SLERP, **`1.31×`** vs. Melax 3D IK, **`1.33×`** iso-functional 4-bone skinning, **`2.47×`** CPU / **`1.45×`** GPU (`297.71 Gpose/s`) compact 6DoF encoding vs. unit-$`q_r`$ dual quaternions (`< 9e-8` `FP32` round-trip rel. error for $`\|t\| \le 10L`$), **`3.24×`** GPU warp-divergence speedup on mixed light-cones (`1.621 ms` vs. `5.249 ms`), and **`5.24×`** CPU / **`11.78×`** GPU (`12.37 Gvec/s`) vs. 240-root codebook search (`-13.98%` MSE vs. fast scalar $`\mathbb{Z}^8`$) in $`O(8)`$ Conway–Sloane $`E_8`$ quantization.
+3. **Production Graphics, 6DoF & AI Kernels (CPU SIMD + Interleaved Vulkan GPU):** Coupled with 4D $`\mathbb{H}(\mu)`$ and 8D $`\mathbb{O}(\mu_1,\mu_2)`$, the kernels deliver **`1.91×`** CPU / **`1.86×`** GPU (`min` `1.82×`, `305.71 Gblend/s` on `RTX 5060 Ti` Vulkan) vs. transcendental SLERP, **`1.31×`** vs. Melax 3D IK, **`1.33×`** iso-functional 4-bone skinning, **`2.47×`** CPU / **`1.45×`** GPU (`296.79 Gpose/s`) compact 6DoF encoding vs. unit-$`q_r`$ dual quaternions (`< 9e-8` `FP32` round-trip rel. error for $`\|t\| \le 10L`$), **`1.13×`** GPU parity vs. predicated `if` and **`3.06×–3.24×`** GPU speedup vs. SFU-damped light-cone guards, and **`5.24×`** CPU / **`11.68×`** GPU (`min` `11.55×`, `12.44 Gvec/s`) vs. 240-root codebook search (`-13.98%` MSE vs. fast scalar $`\mathbb{Z}^8`$) in $`O(8)`$ Conway–Sloane $`E_8`$ quantization.
 
 ---
 
@@ -100,10 +100,11 @@ By `dipolar_machine_precision_eps_rule` ($`|1 - N s_\varepsilon(N)| \le \varepsi
 | **4.0M 4-Bone Vertex Skinning** | Guarded NLERP-`sqrt` | `6.75 ms` | **`5.06 ms`** | **`1.33×`** iso-functional (`100%` $`180^\circ`$ twist radius) |
 | **10M Planetary 6DoF (`|t| <= 1,000 km`)** | Unit-$`q_r`$ Dual Quat $`\mathrm{SE}(3)`$ | `0.1227 s` | **`0.0497 s`** | **`2.47×`** (`< 9e-8` `FP32` rel. err for $`\|t\| \le 10L`$) |
 | **10M 8D E₈ Quantization (CPU)** | 241-Root Codebook ($`\mathbb{Z}^8`$: `12.4 ms`) | `3.1127 s` | **`0.5939 s`** | **`5.24×`** vs. LUT (`-13.98%` MSE vs. $`\mathbb{Z}^8`$) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Mixed Inv (`25%`)** | Multi-Regime Guarded Warp | `5.249 ms` | **`1.621 ms`** | **`3.24×`** (`662.4 Ginv/s`, `1.75×` at `0%`, `0 NaN`) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): 3D Rotor Blend** | SFU `SLERP` (`acos`/`sin`/`rsqrt`) | `6.516 ms` | **`3.628 ms`** | **`1.80×`** (`295.93 Gblend/s`, `0 DIV`, `0 SQRT`) |
-| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Planetary 6DoF** | Trig+`sqrt` Dual Quat $`\mathrm{SE}(3)`$ | `5.235 ms` | **`3.607 ms`** | **`1.45×`** (`297.71 Gpose/s`, `0 NaN`) |
-| **GPU Vulkan (`RTX 5060 Ti`, `4.19M` vecs): 8D E₈ Quant.** | 240-Root Shell Search | `3.993 ms` | **`0.339 ms`** | **`11.78×`** (`12.37 Gvec/s`, `-13.98%` MSE vs. $`\mathbb{Z}^8`$) |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Inv vs. Simple `if`** | Predicated `if (\|N\|<eps)` (`CSEL`) | `1.809 ms` | **`1.605 ms`** | **`1.13×`** (`[IQR 0.01]`, `1.00×–1.13×` across DVFS) |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Inv vs. SFU Guard** | Multi-Regime `atan`/`sqrt` (`25%`) | `5.429 ms` | **`1.834 ms`** | **`3.06×`** (`[IQR 1.26]`, P0 `min` **`3.24×`**, `665 Ginv/s`) |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): 3D Rotor Blend** | SFU `SLERP` (`acos`/`sin`/`rsqrt`) | `6.540 ms` | **`3.512 ms`** | **`1.86×`** (`[IQR 0.16]`, P0 `min` **`1.82×`**, `305.7 Gblend/s`) |
+| **GPU Vulkan (`RTX 5060 Ti`, `1.074G` ops): Planetary 6DoF** | Trig+`sqrt` Dual Quat $`\mathrm{SE}(3)`$ | `5.439 ms` | **`3.618 ms`** | **`1.45×`** (`[IQR 0.15]`, P0 `min` **`1.45×`**, `296.8 Gpose/s`) |
+| **GPU Vulkan (`RTX 5060 Ti`, `16.78M` vecs): 8D E₈ Quant.** | 240-Root Shell Search | `15.91 ms` | **`1.349 ms`** | **`11.68×`** (`[IQR 5.91]`, P0 `min` **`11.55×`**, `12.44 Gvec/s`) |
 
 ## 5. Formal Verification in Lean 4: What Is Certified vs. Empirical
 

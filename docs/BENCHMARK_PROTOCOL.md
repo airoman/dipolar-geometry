@@ -76,9 +76,15 @@ This protocol documents the reference hardware, compiler toolchain, threading co
 
 ---
 
-### Benchmark D — `06_dipolar_gpu_shaders` (Physical Discrete GPU Vulkan 1.4 Compute Benchmark)
+### Benchmark D — `06_dipolar_gpu_shaders` (Physical Discrete GPU Vulkan 1.4 Interleaved A/B Benchmark & DVFS Disclosure)
 - **Sources:** `06_dipolar_gpu_shaders/benchmarks/dipolar_vulkan_bench.comp` (SPIR-V `dipolar_vulkan_bench.spv`) + `06_dipolar_gpu_shaders/benchmarks/bench_vulkan_gpu_compute.cpp`
-- **Scale & Timing:** `16,777,216` `vec4` threads (`256.00 MB` device-local VRAM per SSBO, `local_size_x = 256`) × `64` in-register steps (`1.074 × 10⁹` operations per dispatch) for Kernels `[1]–[3]` and `4,194,304` 8D vectors for Kernel `[4]`. Boost-clock pre-warm (`20` dispatches) followed by **`12` warmup + `25` hardware-timestamped trials** (`vkCmdWriteTimestamp`) per kernel, plus full SSBO readback verifying `0 NaN`.
+- **DVFS Bimodality & Interleaved Command-Buffer Design:**
+  - On unlocked Windows WDDM discrete GPUs (without Administrator `nvidia-smi -lgc` clock locking), hardware DVFS boost governors dynamically step between **P0 boost (`~2.6 GHz`, e.g., `~1.60 ms` Dipolar inv)** and **P2 power-save (`~1.35 GHz`, `~2.71 ms` Dipolar inv)** if host-side `vkQueueWaitIdle` round-trips introduce idle gaps or thermal/power caps trigger mid-suite.
+  - To prevent unpaired clock-state bias *without* requiring Administrator privileges, `bench_vulkan_gpu_compute.cpp` records `24` warmup dispatches + **`25` interleaved `Baseline ↔ Dipolar` pairs** inside a **single Vulkan command buffer** separated by `VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT` barriers, and prints **Median, Interquartile Range (`IQR = P75 − P25`), and P0-Boost `Min`** for both latency and paired per-trial speedup!
+  - Optional locked-clock reproduction (Administrator shell): `nvidia-smi -lgc 2550,2550` before running, followed by `nvidia-smi -rgc` to restore default DVFS.
+- **Predicated Simple `if` vs. Multi-Regime SFU Guard Distinction:**
+  - Modern SIMT shader compilers predicate a trivial 2-line guard `if (abs(N) < eps) acc = 0; else acc = q/N;` into conditional-select (`CSEL`) instructions without flushing the warp—yielding **`1.00×–1.13×`** iso-clock parity against Dipolar `N / fma(N, N, eps2)` (while Dipolar additionally preserves smooth $C^\infty$ derivatives and exact Tikhonov unity).
+  - By contrast, multi-regime guards that invoke Special Function Unit (`atan`/`sin`/`sqrt`) damping near the null cone (`|N| < 1e-3`) serialize warp SFU pipelines and incur **`1.83×` (`0%` null) to `3.06×–3.24×` (`25%–50%` null)** slowdowns.
 - **Commands:**
   ```bash
   cd 06_dipolar_gpu_shaders
@@ -86,12 +92,13 @@ This protocol documents the reference hardware, compiler toolchain, threading co
   g++ -std=c++17 -O3 benchmarks/bench_vulkan_gpu_compute.cpp -lvulkan-1 -o bench_vulkan_gpu
   ./bench_vulkan_gpu benchmarks/dipolar_vulkan_bench.spv
   ```
-- **Reference Medians (`NVIDIA GeForce RTX 5060 Ti`, `Vulkan 1.4.341`):**
-  - `[1] Coquaternion Light-Cone Inversion (1.074G ops)`:
-    - `0%` clean: Multi-Regime Guarded `2.824 ± 0.153 ms` vs. Dipolar Branchless **`1.614 ± 0.036 ms`** (**`1.75×`**, `665.3 Ginv/s`, `0 NaN`).
-    - `5%` near-null: `4.907 ± 0.212 ms` vs. **`1.616 ± 0.049 ms`** (**`3.04×`**).
-    - `25%` near-null: `5.249 ± 0.210 ms` vs. **`1.621 ± 0.051 ms`** (**`3.24×`**, `662.4 Ginv/s`, `0 NaN`).
-    - `50%` near-null: `4.977 ± 0.111 ms` vs. **`1.628 ± 0.053 ms`** (**`3.06×`** — Dipolar stays flat within `0.9%` across `0% → 50%`!).
-  - `[2] 3D Skeletal Rotor Steps (1.074G blends)`: Transcendental SFU `SLERP` (`acos`/`sin`/`inversesqrt`) `6.516 ms` (`164.80 Gblend/s`) vs. Dipolar Zero-Trig + `2×` Newton–Schulz Polish **`3.628 ± 0.118 ms`** (**`295.93 Gblend/s`**, **`1.80×` speedup**, `0 DIV`, `0 SQRT`, `0 NaN`).
-  - `[3] Planetary 6DoF Pose Encoding (1.074G poses)`: Proper Trig+`sqrt` Dual Quat `SE(3)` `5.235 ± 0.154 ms` (`205.11 Gpose/s`) vs. Zero-Trig `S³×S³ ⊂ S⁷` Bi-Rotor **`3.607 ± 0.081 ms`** (**`297.71 Gpose/s`**, **`1.45×` speedup**, `0 NaN`).
-  - `[4] 8D E₈ Lattice Quantization (4.194M 8D vectors)`: 240-Root Shell Search `3.993 ms` (`1.05 Gvec/s`) vs. Table-Free Dipolar `O(8)` Coset `E₈` **`0.339 ± 0.004 ms`** (**`12.37 Gvec/s`**, **`11.78×` speedup**, `0 NaN`).
+- **Reference Interleaved Results (`NVIDIA GeForce RTX 5060 Ti`, `Vulkan 1.4.341`, `16,777,216` threads = `256 MB` SSBO, `25` Paired Trials):**
+  - `[1A] Light-Cone Inv vs. Predicated Simple if (1.074G ops)`: `0%` null `1.809 ms` vs. **`1.602 ms`** (**`1.13×` [`IQR 0.00`]**); `25%` null `1.809 ms` vs. **`1.605 ms`** (**`1.13×` [`IQR 0.01`]**; un-locked DVFS transitions across runs span `1.00×–1.13×`).
+  - `[1B] Light-Cone Inv vs. Multi-Regime SFU Guard (1.074G ops)`:
+    - `0%` clean: `2.940 ms` (`min 2.939`) vs. **`1.605 ms`** (`min 1.604`) → **`1.83×` [`IQR 0.12`]** (`min` **`1.83×`**).
+    - `5%` near-null: `5.139 ms` (`min 4.899`) vs. **`1.612 ms`** (`min 1.608`) → **`3.04×` [`IQR 1.24`]** (`min` **`3.05×`**).
+    - `25%` near-null: `5.429 ms` (`min 5.226`) vs. **`1.834 ms`** (`min 1.613`) → **`3.06×` [`IQR 1.26`]** (`min` **`3.24×`**, `665 Ginv/s` P0, `0 NaN`).
+    - `50%` near-null: `5.132 ms` (`min 5.123`) vs. **`1.618 ms`** (`min 1.613`) → **`3.18×` [`IQR 0.14`]** (`min` **`3.18×`**).
+  - `[2] 3D Skeletal Rotor Steps (1.074G blends)`: SFU `SLERP` `6.540 ms` (`min 6.358`) vs. Dipolar Zero-Trig + `2×` Newton–Schulz **`3.512 ms`** (`min 3.500`, **`305.71 Gblend/s`**) → **`1.86×` [`IQR 0.16`]** (`min` **`1.82×`**, `0 DIV`, `0 SQRT`, `0 NaN`).
+  - `[3] Planetary 6DoF Pose Encoding (1.074G poses)`: Trig+`sqrt` Dual Quat `5.439 ms` (`min 5.233`) vs. Zero-Trig `S³×S³ ⊂ S⁷` Bi-Rotor **`3.618 ms`** (`min 3.606`, **`296.79 Gpose/s`**) → **`1.45×` [`IQR 0.15`]** (`min` **`1.45×`**, `0 NaN`).
+  - `[4] 8D E₈ Lattice Quantization (16.78M 8D vectors)`: 240-Root Shell Search `15.911 ms` (`min 15.450`) vs. Table-Free `O(8)` Coset `E₈` **`1.349 ms`** (`min 1.338`, **`12.44 Gvec/s`**) → **`11.68×` [`IQR 5.91`]** (`min` **`11.55×`**, `0 NaN`).

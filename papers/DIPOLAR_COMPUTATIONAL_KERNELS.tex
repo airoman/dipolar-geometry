@@ -157,10 +157,11 @@ CPU 4.0M 4-Bone Vertex Skinning & Guarded NLERP-\texttt{sqrt} & $6.75\text{ ms}$
 CPU 10M Planetary 6DoF ($\|t\|\le 10^3\text{ km}$) & Unit-$q_r$ Dual Quat $\mathrm{SE}(3)$ & $0.1227\text{ s}$ & $\mathbf{0.0497\text{ s}}$ & $\mathbf{2.47\times}$ ($< 9\times 10^{-8}$ \texttt{FP32} err, $\|t\|\le 10L$)\\
 CPU 10M 8D $E_8$ Quantization & 241-Root Codebook ($\Z^8$: $12.4\text{ ms}$) & $3.1127\text{ s}$ & $\mathbf{0.5939\text{ s}}$ & $\mathbf{5.24\times}$ vs.\ LUT ($-13.98\%$ MSE vs.\ $\Z^8$)\\
 \midrule
-GPU Vulkan ($1.074\mathrm{G}$): Inv ($25\%$ null) & Multi-Regime Guarded Warp & $5.249\text{ ms}$ & $\mathbf{1.621\text{ ms}}$ & $\mathbf{3.24\times}$ ($\mathbf{662.4\text{ Ginv/s}}$, $1.75\times$ at $0\%$)\\
-GPU Vulkan ($1.074\mathrm{G}$): 3D Rotor Blend & SFU \texttt{SLERP} (\texttt{acos}/\texttt{sin}) & $6.516\text{ ms}$ & $\mathbf{3.628\text{ ms}}$ & $\mathbf{1.80\times}$ ($\mathbf{295.93\text{ Gblend/s}}$, $0$ DIV/SQRT)\\
-GPU Vulkan ($1.074\mathrm{G}$): Planetary 6DoF & Trig+\texttt{sqrt} Dual Quat $\mathrm{SE}(3)$ & $5.235\text{ ms}$ & $\mathbf{3.607\text{ ms}}$ & $\mathbf{1.45\times}$ ($\mathbf{297.71\text{ Gpose/s}}$, $0$ \texttt{NaN})\\
-GPU Vulkan ($4.19\mathrm{M}$): 8D $E_8$ Quant. & 240-Root Shell Search & $3.993\text{ ms}$ & $\mathbf{0.339\text{ ms}}$ & $\mathbf{11.78\times}$ ($\mathbf{12.37\text{ Gvec/s}}$, $-13.98\%$ MSE)\\
+GPU Vulkan ($1.074\mathrm{G}$): Inv vs.\ Simple \texttt{if} & Predicated \texttt{CSEL} ($25\%$) & $1.809\text{ ms}$ & $\mathbf{1.605\text{ ms}}$ & $\mathbf{1.13\times}$ [\texttt{IQR 0.01}] ($1.00\times$--$1.13\times$ DVFS)\\
+GPU Vulkan ($1.074\mathrm{G}$): Inv vs.\ SFU Guard & \texttt{atan}/\texttt{sqrt} Guard ($25\%$) & $5.429\text{ ms}$ & $\mathbf{1.834\text{ ms}}$ & $\mathbf{3.06\times}$ [\texttt{IQR 1.26}] (P0 min $\mathbf{3.24\times}$)\\
+GPU Vulkan ($1.074\mathrm{G}$): 3D Rotor Blend & SFU \texttt{SLERP} (\texttt{acos}/\texttt{sin}) & $6.540\text{ ms}$ & $\mathbf{3.512\text{ ms}}$ & $\mathbf{1.86\times}$ [\texttt{IQR 0.16}] ($305.7\text{ Gblend/s}$)\\
+GPU Vulkan ($1.074\mathrm{G}$): Planetary 6DoF & Trig+\texttt{sqrt} Dual Quat $\mathrm{SE}(3)$ & $5.439\text{ ms}$ & $\mathbf{3.618\text{ ms}}$ & $\mathbf{1.45\times}$ [\texttt{IQR 0.15}] ($296.8\text{ Gpose/s}$)\\
+GPU Vulkan ($16.78\mathrm{M}$): 8D $E_8$ Quant. & 240-Root Shell Search & $15.91\text{ ms}$ & $\mathbf{1.349\text{ ms}}$ & $\mathbf{11.68\times}$ [\texttt{IQR 5.91}] ($12.44\text{ Gvec/s}$)\\
 \bottomrule
 \end{tabular}
 \end{table}
